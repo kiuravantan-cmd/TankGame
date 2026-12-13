@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e4bccd590bea71d4682beb875f981b24, type: 3}
+  m_Name: GameSettings
+  m_EditorClassIdentifier: Assembly-CSharp::TankGame.Data.GameSettings
+  _easy: {fileID: 11400000, guid: 59a167dc4aa3266449c1b7adf8e3b5fa, type: 2}
+  _normal: {fileID: 11400000, guid: 7e2e7f756cb1043468e3b79e8d11d30b, type: 2}
+  _playerTank: {fileID: 11400000, guid: 4173b44239eac5c4c81543e08f688561, type: 2}
+  _enemyTank: {fileID: 11400000, guid: 3f130f6707a73ac4f98e1b7b60111811, type: 2}
+  _normalWeapon: {fileID: 11400000, guid: 8e08eb39762f04f4989c3b6f599542a0, type: 2}
+  _ricochetWeapon: {fileID: 11400000, guid: 27f3896eaf157e54abd42afc2cf34449, type: 2}
+  _areaWeapon: {fileID: 11400000, guid: d98c7db4622487b4f9b159bcc73b4dcb, type: 2}
+  _destructibleObstacleMaxHp: 1

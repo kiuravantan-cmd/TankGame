@@ -1097,6 +1097,7 @@ MonoBehaviour:
   autoInjectGameObjects: []
   _gameFlow: {fileID: 970881177}
   _input: {fileID: 970881180}
+  _settings: {fileID: 11400000, guid: 8a12110ba6409c445998a1786fddfb7d, type: 2}
 --- !u!114 &1415713828
 MonoBehaviour:
   m_ObjectHideFlags: 0

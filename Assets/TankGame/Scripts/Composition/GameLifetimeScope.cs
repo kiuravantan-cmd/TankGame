@@ -1,4 +1,5 @@
-﻿using TankGame.Game;
+﻿using TankGame.Data;
+using TankGame.Game;
 using TankGame.Input;
 using UnityEngine;
 using VContainer;
@@ -12,17 +13,14 @@ namespace TankGame.Composition
     /// </summary>
     public sealed class GameLifetimeScope : LifetimeScope
     {
-        /// <summary>
-        /// シーンに配置した画面とゲーム進行の管理。
-        /// </summary>
-        [SerializeField]
+        [SerializeField, Header(" シーンに配置した画面とゲーム進行の管理。")]
         private GameFlowController _gameFlow;
 
-        /// <summary>
-        /// シーンに配置した入力の受け取り。
-        /// </summary>
-        [SerializeField]
+        [SerializeField, Header("シーンに配置した入力の受け取り。")]
         private GameInputReader _input;
+
+        [SerializeField, Header("ゲーム全体で使用する設定。")]
+        private GameSettings _settings;
 
         /// <summary>
         /// 既存のコンポーネントと接続処理を登録する。
@@ -42,6 +40,16 @@ namespace TankGame.Composition
             builder.RegisterInstance(_input);
 
             builder.RegisterEntryPoint<GameInputBinding>(Lifetime.Scoped);
+
+            if (_settings == null)
+            {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                Debug.LogError("GameLifetimeScopeのGame Settingsを割り当ててください。");
+#endif
+                return;
+            }
+
+            builder.RegisterInstance(_settings);
         }
     }
 }
