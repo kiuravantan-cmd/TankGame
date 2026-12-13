@@ -1,24 +1,26 @@
 using R3;
+using System;
 using TankGame.Game;
 using TankGame.Input;
-using UnityEngine;
+using VContainer;
+using VContainer.Unity;
 
 namespace TankGame.Composition
 {
     /// <summary>
-    /// 画面の状態と入力受付を接続する。
+    /// 入力通知と画面遷移を接続する。
     /// </summary>
-    public sealed class GameInputBinding : MonoBehaviour
+    public sealed class GameInputBinding : IStartable, IDisposable
     {
         /// <summary>
-        /// 画面遷移を管理する担当。
+        /// 画面とゲーム進行を管理する。
         /// </summary>
-        [SerializeField] private GameFlowController _gameFlow;
+        private readonly GameFlowController _gameFlow;
 
         /// <summary>
-        /// ゲーム操作を読み取る担当。
+        /// プレイヤーの入力を受け取る。
         /// </summary>
-        [SerializeField] private GameInputReader _input;
+        private readonly GameInputReader _input;
 
         /// <summary>
         /// 有効期間中のR3の購読。
@@ -26,42 +28,69 @@ namespace TankGame.Composition
         private readonly CompositeDisposable _subscriptions = new CompositeDisposable();
 
         /// <summary>
-        /// 操作の接続が完了したか。
+        /// 通知の購読を開始したか。
         /// </summary>
-        private bool _isConnected;
+        private bool _isStarted;
 
         /// <summary>
-        /// 画面と入力を接続する。
+        /// 終了処理を行ったか。
         /// </summary>
-        private void OnEnable()
+        private bool _isDisposed;
+
+        /// <summary>
+        /// 接続に必要な参照を受け取る。
+        /// </summary>
+        /// <param name="gameFlow">画面とゲーム進行の管理。</param>
+        /// <param name="input">入力の受け取り。</param>
+        [Inject]
+        public GameInputBinding(GameFlowController gameFlow, GameInputReader input)
         {
+            _gameFlow = gameFlow;
+            _input = input;
+        }
+
+        /// <summary>
+        /// 通知を購読し、現在の画面に入力状態を合わせる。
+        /// </summary>
+        public void Start()
+        {
+            if (_isDisposed || _isStarted)
+            {
+                return;
+            }
+
             if (_gameFlow == null || _input == null)
             {
                 return;
             }
+
+            _isStarted = true;
 
             _gameFlow.ScreenChanged += HandleScreenChanged;
             _gameFlow.GameStarted += HandleGameStarted;
 
             _input.PauseRequested.Subscribe(HandlePauseRequested).AddTo(_subscriptions);
 
-            _isConnected = true;
             HandleScreenChanged(_gameFlow.CurrentScreen);
         }
 
         /// <summary>
-        /// 購読と画面の接続を外し、ゲーム入力を停止する。
+        /// 通知の購読を終了し、ゲーム操作を無効にする。
         /// </summary>
-        private void OnDisable()
+        public void Dispose()
         {
-            _subscriptions.Clear();
-
-            if (!_isConnected)
+            if (_isDisposed)
             {
                 return;
             }
 
-            if (_gameFlow != null)
+            _isDisposed = true;
+
+
+            _subscriptions.Dispose();
+
+
+            if (_isStarted && _gameFlow != null)
             {
                 _gameFlow.ScreenChanged -= HandleScreenChanged;
                 _gameFlow.GameStarted -= HandleGameStarted;
@@ -72,21 +101,13 @@ namespace TankGame.Composition
                 _input.SetGameplayEnabled(false);
             }
 
-            _isConnected = false;
+            _isStarted = false;
         }
 
         /// <summary>
-        /// コンポーネントの破棄時に購読の管理先を終了する。
+        /// プレイ画面でゲーム操作を有効にする。
         /// </summary>
-        private void OnDestroy ()
-        {
-            _subscriptions.Dispose();
-        }
-
-        /// <summary>
-        /// プレイ中だけゲーム入力を受け付ける。
-        /// </summary>
-        /// <param name="screen">現在の画面</param>
+        /// <param name="screen">切り替え後の画面。</param>
         private void HandleScreenChanged(GameScreenState screen)
         {
             _input.SetGameplayEnabled(_gameFlow.isActiveAndEnabled
@@ -94,18 +115,18 @@ namespace TankGame.Composition
         }
 
         /// <summary>
-        /// 新しいゲームでは弾の選択を初期化する。
+        /// ゲーム開始時に弾の選択を初期化する。
         /// </summary>
-        /// <param name="difficulty">今回の難易度</param>
+        /// <param name="difficulty">開始する難易度。</param>
         private void HandleGameStarted(GameDifficulty difficulty)
         {
             _input.ResetForNewGame();
         }
 
         /// <summary>
-        /// Escでポーズの開始・解除を依頼する。
+        /// ポーズとゲーム再開を切り替える。
         /// </summary>
-        /// <param name="value">値を持たないポーズ要求の通知</param>
+        /// <param name="value">ポーズ入力の通知。</param>
         private void HandlePauseRequested(Unit value)
         {
             if (!_gameFlow.isActiveAndEnabled)
