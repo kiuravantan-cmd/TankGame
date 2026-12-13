@@ -38,7 +38,7 @@ Unityの正確なバージョンは`ProjectSettings/ProjectVersion.txt`、パッ
 
 WASD、マウス位置、左クリック、1・2・3による弾の選択をInputActionで受け取ります。プレイ中だけ有効にし、ポーズ・結果・タイトルでは停止します。UI上のクリックでは発射要求を送りません。
 
-戦車と弾は後続で実装します。今はGameFlowのGameInputReaderを選び、Inspectorの「実行中の入力」で値を確認できます。キーを試すときはGameビューへフォーカスを当てます。
+戦車・床・障害物のPrefabを用意しています。移動・発射と、ゲーム開始時の配置は後続で実装します。今はGameFlowのGameInputReaderを選び、Inspectorの「実行中の入力」で値を確認できます。キーを試すときはGameビューへフォーカスを当てます。
 
 ## 資料
 
@@ -47,6 +47,7 @@ WASD、マウス位置、左クリック、1・2・3による弾の選択をInpu
 * [フォルダ構成と配置のルール](Docs/ProjectStructure.md)
 * [画面遷移とゲーム処理の接続方法](Docs/ScreenFlow.md)
 * [入力基盤と操作の確認方法](Docs/InputFoundation.md)
+* [戦車・床・障害物のPrefab](Docs/PrefabFoundation.md)
 * [Googleスプレッドシートの仕様書](https://docs.google.com/spreadsheets/d/1F_xcyzCk9qehDj0G52ChOWFmoWeWvUnCXmEUYArBWac/edit)
 
 ローカルの仕様書では、確定・案・未決定を区別しています。仕様を変更した場合は、該当する資料の内容もそろえます。
@@ -62,3 +63,4 @@ WASD、マウス位置、左クリック、1・2・3による弾の選択をInpu
 ## フォント
 
 日本語表示にNoto Sans CJK JPを使用します。ライセンスは`Assets/TankGame/Fonts/OFL.txt`を参照してください。フォント本体とライセンスを合わせて管理します。
+
