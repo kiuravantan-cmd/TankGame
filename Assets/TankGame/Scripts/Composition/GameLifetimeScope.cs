@@ -2,6 +2,7 @@
 using TankGame.Data;
 using TankGame.Game;
 using TankGame.Input;
+using TankGame.Projectiles;
 using TankGame.Stage;
 using TankGame.Tanks;
 using UnityEngine;
@@ -85,6 +86,8 @@ namespace TankGame.Composition
             builder.RegisterInstance(_gameplayCamera);
 
             builder.RegisterEntryPoint<PlayerTankController>(Lifetime.Scoped).AsSelf();
+            builder.RegisterEntryPoint<ProjectileSystem>(Lifetime.Scoped).AsSelf();
+            builder.RegisterEntryPoint<PlayerWeaponController>(Lifetime.Scoped).AsSelf();
 
             builder.RegisterEntryPoint<TankUpdateLoop>(Lifetime.Scoped);
         }

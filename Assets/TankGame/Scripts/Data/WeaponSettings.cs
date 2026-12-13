@@ -1,4 +1,5 @@
-﻿using TankGame.Projectiles;
+﻿using System;
+using TankGame.Projectiles;
 using UnityEngine;
 
 namespace TankGame.Data
@@ -38,6 +39,21 @@ namespace TankGame.Data
 
         [SerializeField, Min(0.01f), Header("範囲弾の着弾時に攻撃する半径。")]
         private float _explosionRadius = 2.5f;
+
+        [SerializeField, Header("生成する弾の見た目のPrefab。")]
+        private GameObject _projectilePrefab;
+
+        /// <summary>
+        /// 弾の当たり判定の半径。
+        /// </summary>
+        [SerializeField, Min(0.01f)]
+        private float _collisionRadius = 0.1f;
+
+        /// <summary>
+        /// 弾が命中する対象のレイヤー。
+        /// </summary>
+        [SerializeField]
+        private LayerMask _hitMask;
 
         /// <summary>
         /// 弾の種類。
@@ -94,5 +110,20 @@ namespace TankGame.Data
         /// </summary>
         public float ExplosionRadius =>
             Mathf.Max(0.01f, _explosionRadius);
+
+        /// <summary>
+        /// 弾の見た目のPrefab。
+        /// </summary>
+        public GameObject ProjectilePrefab => _projectilePrefab;
+
+        /// <summary>
+        /// 弾の当たり判定の半径。
+        /// </summary>
+        public float CollisionRadius => Mathf.Max(0.01f, _collisionRadius);
+
+        /// <summary>
+        /// 命中判定に使用するレイヤー。
+        /// </summary>
+        public LayerMask HitMask => _hitMask;
     }
 }
