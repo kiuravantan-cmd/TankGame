@@ -101,6 +101,7 @@ GameObject:
   - component: {fileID: 1767178962321584092}
   - component: {fileID: 6653553880755329673}
   - component: {fileID: 1063984875741679824}
+  - component: {fileID: 8485962038457102433}
   m_Layer: 10
   m_Name: DestructibleObstacle
   m_TagString: Untagged
@@ -158,3 +159,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TankGame.Stage.ObstacleView
   _obstacleType: 0
+--- !u!114 &8485962038457102433
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4847026733600816135}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e47746462bd8f8546976f873277782a9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TankGame.Combat.Damageable
+  _targetType: 2

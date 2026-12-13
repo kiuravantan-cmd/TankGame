@@ -1,6 +1,8 @@
-﻿using TankGame.Data;
+﻿using TankGame.Combat;
+using TankGame.Data;
 using TankGame.Game;
 using TankGame.Input;
+using TankGame.Stage;
 using UnityEngine;
 using VContainer;
 using VContainer.Unity;
@@ -22,11 +24,14 @@ namespace TankGame.Composition
         [SerializeField, Header("ゲーム全体で使用する設定。")]
         private GameSettings _settings;
 
+        [SerializeField, Header("シーンに配置したステージの参照。")]
+        private CombatStageView _stage;
+
         /// <summary>
-        /// 既存のコンポーネントと接続処理を登録する。
+        /// コンポーネントとゲーム処理を登録する。
         /// </summary>
         /// <param name="builder">登録先のコンテナ構成。</param>
-        protected override void Configure(IContainerBuilder builder)
+        protected override void Configure (IContainerBuilder builder)
         {
             if (_gameFlow == null || _input == null)
             {
@@ -50,6 +55,20 @@ namespace TankGame.Composition
             }
 
             builder.RegisterInstance(_settings);
+
+            if (_stage == null)
+            {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                Debug.LogError("GameLifetimeScopeのStage Viewを割り当ててください。");
+#endif
+                return;
+            }
+
+            builder.RegisterInstance(_stage);
+            builder.Register<DamageService>(Lifetime.Scoped);
+
+            // AsSelf()は、後でHUDなどへ`CombatSession`を注入し、EnemyCountChangedを購読できるようにする指定です。
+            builder.RegisterEntryPoint<CombatSession>(Lifetime.Scoped).AsSelf();
         }
     }
 }
