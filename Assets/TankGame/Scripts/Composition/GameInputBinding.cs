@@ -1,3 +1,4 @@
+using R3;
 using TankGame.Game;
 using TankGame.Input;
 using UnityEngine;
@@ -20,6 +21,11 @@ namespace TankGame.Composition
         [SerializeField] private GameInputReader _input;
 
         /// <summary>
+        /// 有効期間中のR3の購読。
+        /// </summary>
+        private readonly CompositeDisposable _subscriptions = new CompositeDisposable();
+
+        /// <summary>
         /// 操作の接続が完了したか。
         /// </summary>
         private bool _isConnected;
@@ -36,30 +42,49 @@ namespace TankGame.Composition
 
             _gameFlow.ScreenChanged += HandleScreenChanged;
             _gameFlow.GameStarted += HandleGameStarted;
-            _input.PauseRequested += HandlePauseRequested;
+
+            _input.PauseRequested.Subscribe(HandlePauseRequested).AddTo(_subscriptions);
+
             _isConnected = true;
             HandleScreenChanged(_gameFlow.CurrentScreen);
         }
 
         /// <summary>
-        /// 接続を外し、ゲーム入力を停止する。
+        /// 購読と画面の接続を外し、ゲーム入力を停止する。
         /// </summary>
         private void OnDisable()
         {
+            _subscriptions.Clear();
+
             if (!_isConnected)
             {
                 return;
             }
 
-            _gameFlow.ScreenChanged -= HandleScreenChanged;
-            _gameFlow.GameStarted -= HandleGameStarted;
-            _input.PauseRequested -= HandlePauseRequested;
-            _input.SetGameplayEnabled(false);
+            if (_gameFlow != null)
+            {
+                _gameFlow.ScreenChanged -= HandleScreenChanged;
+                _gameFlow.GameStarted -= HandleGameStarted;
+            }
+
+            if (_input != null)
+            {
+                _input.SetGameplayEnabled(false);
+            }
+
             _isConnected = false;
         }
 
         /// <summary>
-        /// プレイ中だけ移動・照準・発射・弾の選択を受け付ける。
+        /// コンポーネントの破棄時に購読の管理先を終了する。
+        /// </summary>
+        private void OnDestroy ()
+        {
+            _subscriptions.Dispose();
+        }
+
+        /// <summary>
+        /// プレイ中だけゲーム入力を受け付ける。
         /// </summary>
         /// <param name="screen">現在の画面</param>
         private void HandleScreenChanged(GameScreenState screen)
@@ -80,7 +105,8 @@ namespace TankGame.Composition
         /// <summary>
         /// Escでポーズの開始・解除を依頼する。
         /// </summary>
-        private void HandlePauseRequested()
+        /// <param name="value">値を持たないポーズ要求の通知</param>
+        private void HandlePauseRequested(Unit value)
         {
             if (!_gameFlow.isActiveAndEnabled)
             {

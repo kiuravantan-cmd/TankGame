@@ -43,6 +43,7 @@ WASD、マウス位置、左クリック、1・2・3による弾の選択をInpu
 ## 資料
 
 * [ゲーム仕様書](Docs/Specifications/GameSpecification.md)
+* [講師側の実装計画](Docs/TeacherImplementationPlan.md)
 * [フォルダ構成と配置のルール](Docs/ProjectStructure.md)
 * [画面遷移とゲーム処理の接続方法](Docs/ScreenFlow.md)
 * [入力基盤と操作の確認方法](Docs/InputFoundation.md)

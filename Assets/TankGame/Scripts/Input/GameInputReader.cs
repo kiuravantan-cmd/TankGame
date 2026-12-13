@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using R3;
 using TankGame.Projectiles;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -68,9 +69,14 @@ namespace TankGame.Input
         private InputAction _pauseAction;
 
         /// <summary>
-        /// 画面側から要求されたゲーム入力の受付状態。
+        /// 画面側から要求された入力の受付状態。
         /// </summary>
         private bool _gameplayRequested;
+
+        /// <summary>
+        /// 通知元の破棄が完了したか。
+        /// </summary>
+        private bool _isDisposed;
 
         /// <summary>
         /// UIとの重なりを調べるときのEventSystem。
@@ -88,14 +94,39 @@ namespace TankGame.Input
         private readonly List<RaycastResult> _uiHits = new List<RaycastResult>();
 
         /// <summary>
-        /// ゲーム入力を受け付けているか。
+        /// ゲーム入力の受付状態と、その変化。
         /// </summary>
-        public bool GameplayEnabled { get; private set; }
+        private readonly ReactiveProperty<bool> _gamePlayEnabled = new ReactiveProperty<bool>(false);
 
         /// <summary>
-        /// 入力された移動方向。斜めの正規化は移動処理側で行う。
+        /// 現在の移動入力と、その変化。
         /// </summary>
-        public Vector2 MoveInput { get; private set; }
+        private readonly ReactiveProperty<Vector2> _moveInput = new ReactiveProperty<Vector2>(Vector2.zero);
+
+        /// <summary>
+        /// 現在選択している弾と、その変化。
+        /// </summary>
+        private readonly ReactiveProperty<ProjectileType> _selectedProjectile = new ReactiveProperty<ProjectileType>(ProjectileType.Normal);
+
+        /// <summary>
+        /// 新しく発生した発射要求。
+        /// </summary>
+        private readonly Subject<Unit> _fireRequested = new Subject<Unit>();
+
+        /// <summary>
+        /// 新しく発生したポーズ要求。
+        /// </summary>
+        private readonly Subject<Unit> _pauseRequested = new Subject<Unit>();
+
+        /// <summary>
+        /// ゲーム入力を受け付けているか。
+        /// </summary>
+        public bool GameplayEnabled => _gamePlayEnabled.Value;
+
+        /// <summary>
+        /// 入力された移動方向。正規化は移動処理側で行う。
+        /// </summary>
+        public Vector2 MoveInput => _moveInput.Value;
 
         /// <summary>
         /// 照準に使うマウスの画面座標。ワールド座標ではない。
@@ -112,34 +143,39 @@ namespace TankGame.Input
         /// <summary>
         /// 現在選択されている弾。
         /// </summary>
-        public ProjectileType SelectedProjectile { get; private set; }
+        public ProjectileType SelectedProjectile => _selectedProjectile.Value;
 
         /// <summary>
-        /// 移動入力が変化したことを知らせる。
+        /// 入力受付の現在値と変化を購読する入口。
         /// </summary>
-        public event Action<Vector2> MoveChanged;
+        public ReadOnlyReactiveProperty<bool> GameplayEnabledChanged => _gamePlayEnabled;
 
         /// <summary>
-        /// 左クリックで発射を要求したことを知らせる。
+        /// 移動入力の現在値と変化を購読する入口。
         /// </summary>
-        public event Action FireRequested;
+        public ReadOnlyReactiveProperty<Vector2> MoveChanged => _moveInput;
 
         /// <summary>
-        /// 選択中の弾が変わったことを知らせる。
+        /// 選択中の弾の現在値と変化を購読する入口。
         /// </summary>
-        public event Action<ProjectileType> ProjectileChanged;
+        public ReadOnlyReactiveProperty<ProjectileType> ProjectileChanged => _selectedProjectile;
 
         /// <summary>
-        /// Escが押されたことを知らせる。
+        /// 発射要求を購読する入口。
         /// </summary>
-        public event Action PauseRequested;
+        public Observable<Unit> FireRequested => _fireRequested;
 
         /// <summary>
-        /// 自分専用の操作を準備し、ポーズ入力を開始する。
+        /// ポーズ要求を購読する入口。
+        /// </summary>
+        public Observable<Unit> PauseRequested => _pauseRequested;
+
+        /// <summary>
+        /// 自分専用の操作を準備し、入力を開始する。
         /// </summary>
         private void OnEnable()
         {
-            if (_inputActions == null)
+            if (_isDisposed || _inputActions == null)
             {
                 return;
             }
@@ -155,6 +191,7 @@ namespace TankGame.Input
             _ricochetAction = _gameplayMap?.FindAction("SelectRicochet", false);
             _areaAction = _gameplayMap?.FindAction("SelectArea", false);
             _pauseAction = _systemMap?.FindAction("Pause", false);
+
             if (_moveAction == null || _aimAction == null || _fireAction == null
                 || _normalAction == null || _ricochetAction == null
                 || _areaAction == null || _pauseAction == null)
@@ -170,16 +207,37 @@ namespace TankGame.Input
             _ricochetAction.performed += HandleRicochet;
             _areaAction.performed += HandleArea;
             _pauseAction.performed += HandlePause;
+
             _systemMap.Enable();
             SetGameplayEnabled(_gameplayRequested);
         }
 
         /// <summary>
-        /// 購読と操作のコピーを破棄する。
+        /// InputActionの購読と実行時のコピーを終了する。
         /// </summary>
         private void OnDisable()
         {
             ReleaseActions();
+        }
+
+        /// <summary>
+        /// コンポーネントの破棄時にR3の通知元を終了する。
+        /// </summary>
+        private void OnDestroy ()
+        {
+            if (_isDisposed)
+            {
+                return;
+            }
+
+            ReleaseActions();
+            _isDisposed = true;
+
+            _fireRequested.Dispose();
+            _pauseRequested.Dispose();
+            _gamePlayEnabled.Dispose();
+            _moveInput.Dispose();
+            _selectedProjectile.Dispose();
         }
 
         /// <summary>
@@ -188,8 +246,13 @@ namespace TankGame.Input
         /// <param name="enabled">プレイ用の入力を受け付けるか</param>
         public void SetGameplayEnabled(bool enabled)
         {
+            if (_isDisposed)
+            {
+                return;
+            }
+
             _gameplayRequested = enabled;
-            GameplayEnabled = enabled && isActiveAndEnabled && _gameplayMap != null;
+            _gamePlayEnabled.Value = enabled && isActiveAndEnabled && _gameplayMap != null;
             if (GameplayEnabled)
             {
                 _gameplayMap.Enable();
@@ -206,6 +269,11 @@ namespace TankGame.Input
         /// </summary>
         public void ResetForNewGame()
         {
+            if (_isDisposed)
+            {
+                return;
+            }
+
             SelectProjectile(ProjectileType.Normal);
         }
 
@@ -219,18 +287,12 @@ namespace TankGame.Input
         }
 
         /// <summary>
-        /// 移動値が変化したときだけ通知する。
+        /// 移動値を更新し、変化を通知する。
         /// </summary>
         /// <param name="value">新しい移動入力</param>
         private void SetMove(Vector2 value)
         {
-            if (MoveInput == value)
-            {
-                return;
-            }
-
-            MoveInput = value;
-            MoveChanged?.Invoke(value);
+            _moveInput.Value = value;
         }
 
         /// <summary>
@@ -241,7 +303,7 @@ namespace TankGame.Input
         {
             if (GameplayEnabled && !IsPointerOverUi())
             {
-                FireRequested?.Invoke();
+                _fireRequested.OnNext(Unit.Default);
             }
         }
 
@@ -282,18 +344,12 @@ namespace TankGame.Input
         }
 
         /// <summary>
-        /// 弾の選択が変わったときだけ知らせる。
+        /// 弾の選択を更新し、変化を通知する。
         /// </summary>
         /// <param name="projectile">選択する弾</param>
         private void SelectProjectile(ProjectileType projectile)
         {
-            if (SelectedProjectile == projectile)
-            {
-                return;
-            }
-
-            SelectedProjectile = projectile;
-            ProjectileChanged?.Invoke(projectile);
+            _selectedProjectile.Value = projectile;
         }
 
         /// <summary>
@@ -302,7 +358,7 @@ namespace TankGame.Input
         /// <param name="context">ポーズの入力</param>
         private void HandlePause(InputAction.CallbackContext context)
         {
-            PauseRequested?.Invoke();
+            _pauseRequested.OnNext(Unit.Default);
         }
 
         /// <summary>
@@ -324,8 +380,10 @@ namespace TankGame.Input
 
             _pointerEvent.Reset();
             _pointerEvent.position = Mouse.current.position.ReadValue();
+
             _uiHits.Clear();
             current.RaycastAll(_pointerEvent, _uiHits);
+
             bool blocked = false;
             foreach (var hit in _uiHits)
             {
@@ -345,7 +403,13 @@ namespace TankGame.Input
         /// </summary>
         private void ReleaseActions()
         {
-            GameplayEnabled = false;
+            if (_isDisposed)
+            {
+                return;
+            }
+
+            _gamePlayEnabled.Value = false;
+
             if (_moveAction != null)
             {
                 _moveAction.performed -= HandleMove;
@@ -393,9 +457,11 @@ namespace TankGame.Input
             _ricochetAction = null;
             _areaAction = null;
             _pauseAction = null;
+
             _pointerEventSystem = null;
             _pointerEvent = null;
             _uiHits.Clear();
+
             SetMove(Vector2.zero);
         }
     }
