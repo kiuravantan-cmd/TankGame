@@ -3,6 +3,7 @@ using TankGame.Data;
 using TankGame.Game;
 using TankGame.Input;
 using TankGame.Stage;
+using TankGame.Tanks;
 using UnityEngine;
 using VContainer;
 using VContainer.Unity;
@@ -26,6 +27,9 @@ namespace TankGame.Composition
 
         [SerializeField, Header("シーンに配置したステージの参照。")]
         private CombatStageView _stage;
+
+        [SerializeField, Header("ゲームを映すカメラ。")]
+        private Camera _gameplayCamera;
 
         /// <summary>
         /// コンポーネントとゲーム処理を登録する。
@@ -69,6 +73,20 @@ namespace TankGame.Composition
 
             // AsSelf()は、後でHUDなどへ`CombatSession`を注入し、EnemyCountChangedを購読できるようにする指定です。
             builder.RegisterEntryPoint<CombatSession>(Lifetime.Scoped).AsSelf();
+
+            if (_gameplayCamera == null)
+            {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                Debug.LogError("GameLifetimeScopeのGameplay Cameraを割り当ててください。");
+#endif
+                return;
+            }
+
+            builder.RegisterInstance(_gameplayCamera);
+
+            builder.RegisterEntryPoint<PlayerTankController>(Lifetime.Scoped).AsSelf();
+
+            builder.RegisterEntryPoint<TankUpdateLoop>(Lifetime.Scoped);
         }
     }
 }

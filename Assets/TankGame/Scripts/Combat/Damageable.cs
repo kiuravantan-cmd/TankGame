@@ -1,6 +1,5 @@
 ﻿using R3;
 using UnityEngine;
-using UnityEngine.InputSystem.iOS;
 
 namespace TankGame.Combat
 {
@@ -22,7 +21,6 @@ namespace TankGame.Combat
         /// HPが0になった対象を通知する。
         /// </summary>
         private readonly Subject<Damageable> _destroyed = new Subject<Damageable>();
-
 
         /// <summary>
         /// 最大HPを設定済みか。
@@ -125,7 +123,7 @@ namespace TankGame.Combat
         /// </summary>
         /// <param name="damage">与える正のダメージ。</param>
         /// <returns>ダメージを受け付けた場合はtrue。</returns>
-        public bool TakeDamage (int damage)
+        public bool TakeDamage(int damage)
         {
             if (!CanReceiveDamage || damage <= 0)
             {
@@ -156,7 +154,7 @@ namespace TankGame.Combat
         /// <summary>
         /// 自分が所有する通知元を終了する。
         /// </summary>
-        private void OnDestroy ()
+        private void OnDestroy()
         {
             if (_isDisposed)
             {

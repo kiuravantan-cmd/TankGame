@@ -1307,6 +1307,7 @@ MonoBehaviour:
   _input: {fileID: 970881180}
   _settings: {fileID: 11400000, guid: 8a12110ba6409c445998a1786fddfb7d, type: 2}
   _stage: {fileID: 1638968913}
+  _gameplayCamera: {fileID: 437100652}
 --- !u!114 &1415713828
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1443,6 +1444,7 @@ MonoBehaviour:
   - {fileID: 1177904602}
   - {fileID: 1548216888}
   - {fileID: 640135556}
+  _playerTank: {fileID: 1927187668}
 --- !u!4 &1638968914
 Transform:
   m_ObjectHideFlags: 0
@@ -1734,6 +1736,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5216360878770295110, guid: 43a565ad5bdfd8a4a96441fa22349d60, type: 3}
   m_PrefabInstance: {fileID: 1927187665}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1927187668 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4526350007693061929, guid: 43a565ad5bdfd8a4a96441fa22349d60, type: 3}
+  m_PrefabInstance: {fileID: 1927187665}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a1b42ad98128ad4588e91a27e33c829, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TankGame.Tanks.TankView
 --- !u!114 &2061746616
 MonoBehaviour:
   m_ObjectHideFlags: 0
