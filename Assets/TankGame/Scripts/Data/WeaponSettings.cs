@@ -43,17 +43,20 @@ namespace TankGame.Data
         [SerializeField, Header("生成する弾の見た目のPrefab。")]
         private GameObject _projectilePrefab;
 
-        /// <summary>
-        /// 弾の当たり判定の半径。
-        /// </summary>
-        [SerializeField, Min(0.01f)]
+        [SerializeField, Min(0.01f), Header("弾の当たり判定の半径。")]
         private float _collisionRadius = 0.1f;
 
-        /// <summary>
-        /// 弾が命中する対象のレイヤー。
-        /// </summary>
-        [SerializeField]
+        [SerializeField, Header("弾が命中する対象のレイヤー。")]
         private LayerMask _hitMask;
+
+        [SerializeField, Header("広がる円を表示するPrefab。")]
+        private GameObject _explosionPrefab;
+
+        [SerializeField, Min(0.01f), Header("円が広がる時間。単位は秒。")]
+        private float _explosionDuration = 0.3f;
+
+        [SerializeField, Header("爆風を遮る障害物のレイヤー。")]
+        private LayerMask _explosionBlockingMask;
 
         /// <summary>
         /// 弾の種類。
@@ -125,5 +128,21 @@ namespace TankGame.Data
         /// 命中判定に使用するレイヤー。
         /// </summary>
         public LayerMask HitMask => _hitMask;
+
+        /// <summary>
+        /// 爆発の円を表示するPrefab。
+        /// </summary>
+        public GameObject ExplosionPrefab => _explosionPrefab;
+
+        /// <summary>
+        /// 円が広がる時間。
+        /// </summary>
+        public float ExplosionDuration =>
+            Mathf.Max(0.01f, _explosionDuration);
+
+        /// <summary>
+        /// 爆風を遮るレイヤー。
+        /// </summary>
+        public LayerMask ExplosionBlockingMask => _explosionBlockingMask;
     }
 }

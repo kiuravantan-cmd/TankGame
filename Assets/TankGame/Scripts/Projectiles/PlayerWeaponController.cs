@@ -193,7 +193,13 @@ namespace TankGame.Projectiles
                 return;
             }
 
-            bool fired = _projectiles.TryFire(_owner, _view.TurretPivot.position, _view.Muzzle.position, _view.Muzzle.forward, weapon);
+            bool fired = projectileType switch
+            {
+                ProjectileType.Area =>
+                    _projectiles.TryFireArea(_owner, _view.TurretPivot.position, _view.Muzzle.position, _playerTank.AimPoint, weapon),
+                _ => fired = _projectiles.TryFire(_owner, _view.TurretPivot.position, _view.Muzzle.position, _view.Muzzle.forward, weapon),
+            };
+
             if (fired)
             {
                 _remainingCooldowns[(int)projectileType] = weapon.FireInterval;
@@ -207,7 +213,11 @@ namespace TankGame.Projectiles
         private void HandleFireRequested(Unit value)
         {
             ProjectileType projectileType = _input.SelectedProjectile;
-            bool supported = projectileType == ProjectileType.Normal || projectileType == ProjectileType.Ricochet;
+            bool supported = projectileType switch
+            {
+                ProjectileType.Normal or ProjectileType.Ricochet or ProjectileType.Area => true,
+                _ => false,
+            };
 
             if (!CanOperate() || !supported || GetRemainingCooldown(projectileType) > 0f)
             {

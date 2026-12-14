@@ -9,7 +9,7 @@ namespace TankGame.Projectiles
     /// <summary>
     /// 通常弾・跳弾の直進、命中、反射、寿命を管理する。
     /// </summary>
-    public sealed class StraightProjectile : IDisposable
+    public sealed class StraightProjectile : IProjectile
     {
         /// <summary>
         /// 反射直後に壁の外側へ離す微小距離。

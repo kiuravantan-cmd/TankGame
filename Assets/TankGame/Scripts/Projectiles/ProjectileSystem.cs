@@ -31,9 +31,9 @@ namespace TankGame.Projectiles
         private readonly DamageService _damageService;
 
         /// <summary>
-        /// 現在飛んでいる通常弾と跳弾。
+        /// 現在更新している弾と着弾演出。
         /// </summary>
-        private readonly List<StraightProjectile> _projectiles = new List<StraightProjectile>();
+        private readonly List<IProjectile> _projectiles = new List<IProjectile>();
 
         /// <summary>
         /// 更新中に一覧が初期化されたことを識別する番号。
@@ -51,7 +51,7 @@ namespace TankGame.Projectiles
         private bool _isDisposed;
 
         /// <summary>
-        /// 現在飛んでいる弾の数。
+        /// 管理中の弾と着弾演出の数。
         /// </summary>
         public int ActiveCount => _projectiles.Count;
 
@@ -139,6 +139,92 @@ namespace TankGame.Projectiles
         }
 
         /// <summary>
+        /// 指定した地面上の位置へ範囲弾を発射する。
+        /// </summary>
+        /// <param name="owner">発射した対象。</param>
+        /// <param name="barrelStart">砲塔側の判定開始位置。</param>
+        /// <param name="muzzlePosition">弾の生成位置。</param>
+        /// <param name="requestedTarget">指定された地面上の位置。</param>
+        /// <param name="settings">範囲弾の設定。</param>
+        /// <returns>発射した場合はtrue。</returns>
+        public bool TryFireArea (
+            Damageable owner,
+            Vector3 barrelStart,
+            Vector3 muzzlePosition,
+            Vector3 requestedTarget,
+            WeaponSettings settings)
+        {
+            if (_isDisposed || !_isStarted ||
+                !_gameFlow.isActiveAndEnabled ||
+                _gameFlow.CurrentScreen != GameScreenState.Playing)
+            {
+                return false;
+            }
+
+            if (owner == null || !owner.IsAlive ||
+                settings == null ||
+                settings.ProjectileType != ProjectileType.Area ||
+                settings.ProjectilePrefab == null ||
+                settings.ExplosionPrefab == null ||
+                settings.HitMask.value == 0 ||
+                settings.LifetimeSeconds < settings.FlightTime)
+            {
+                return false;
+            }
+
+            if (settings.ExplosionPrefab.GetComponent<LineRenderer>() == null)
+            {
+                return false;
+            }
+
+            if (ProjectileCollision.TryFindHit(
+                owner,
+                barrelStart,
+                muzzlePosition - barrelStart,
+                settings,
+                out ProjectileHit blockedHit))
+            {
+                return false;
+            }
+
+            Vector3 target = BallisticMath.ClampTarget(
+                owner.transform.position,
+                requestedTarget,
+                settings.MaxRange,
+                _stage.GroundHeight);
+
+            target.y += settings.CollisionRadius;
+
+            if (!BallisticMath.TryCalculateInitialVelocity(
+                    muzzlePosition,
+                    target,
+                    settings.FlightTime,
+                    settings.Gravity,
+                    out Vector3 initialVelocity))
+            {
+                return false;
+            }
+
+            GameObject view = UnityEngine.Object.Instantiate(
+                settings.ProjectilePrefab,
+                muzzlePosition,
+                Quaternion.identity,
+                _stage.transform);
+
+            var projectile = new AreaProjectile(
+                view,
+                owner,
+                initialVelocity,
+                settings,
+                _damageService,
+                _stage);
+
+            _projectiles.Add(projectile);
+
+            return true;
+        }
+
+        /// <summary>
         /// プレイ中の弾を更新し、終了した弾を取り除く。
         /// </summary>
         /// <param name="deltaTime">今回の物理更新時間。</param>
@@ -154,7 +240,7 @@ namespace TankGame.Projectiles
 
             for (int i = _projectiles.Count - 1; i >= 0; i--)
             {
-                StraightProjectile projectile = _projectiles[i];
+                IProjectile projectile = _projectiles[i];
                 bool alive = projectile.Tick(deltaTime);
 
                 if (version != _clearVersion)

@@ -22,3 +22,13 @@ MonoBehaviour:
   _flightTime: 1.2
   _gravity: 9.81
   _explosionRadius: 2.5
+  _projectilePrefab: {fileID: 7067395571074576068, guid: e6336951a20884e4e9e9474bcc005f4c, type: 3}
+  _collisionRadius: 0.1
+  _hitMask:
+    serializedVersion: 2
+    m_Bits: 3840
+  _explosionPrefab: {fileID: 8219789464862989272, guid: c367502b10baf4f41883857ea6b79d2c, type: 3}
+  _explosionDuration: 0.3
+  _explosionBlockingMask:
+    serializedVersion: 2
+    m_Bits: 2048

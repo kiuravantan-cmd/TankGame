@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using R3;
 using TankGame.Data;
@@ -183,6 +183,11 @@ namespace TankGame.Combat
         /// <param name="screen">切り替え後の画面。</param>
         private void HandleScreenChanged(GameScreenState screen)
         {
+            if (_isDisposed || _stage == null)
+            {
+                return;
+            }
+
             if (screen == GameScreenState.Title)
             {
                 ClearTargets();
