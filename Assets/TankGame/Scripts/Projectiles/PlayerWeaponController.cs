@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using R3;
 using TankGame.Combat;
 using TankGame.Data;
@@ -13,7 +13,7 @@ using VContainer.Unity;
 namespace TankGame.Projectiles
 {
     /// <summary>
-    /// 自機の発射入力と発射間隔を管理する。
+    /// 自機の発射入力と弾種ごとの発射間隔を管理する。
     /// </summary>
     public sealed class PlayerWeaponController : IStartable, IDisposable
     {
@@ -68,9 +68,15 @@ namespace TankGame.Projectiles
         private bool _firePending;
 
         /// <summary>
-        /// 次の通常弾を発射できるまでの時間。
+        /// 弾種ごとの残り発射待ち時間。
         /// </summary>
-        private float _remainingCooldown;
+        private readonly float[] _remainingCooldowns =
+            new float[Enum.GetValues(typeof(ProjectileType)).Length];
+
+        /// <summary>
+        /// 発射要求を受け取った時点の弾種。
+        /// </summary>
+        private ProjectileType _requestedProjectile;
 
         /// <summary>
         /// 初期化と購読を開始済みか。
@@ -83,9 +89,9 @@ namespace TankGame.Projectiles
         private bool _isDisposed;
 
         /// <summary>
-        /// 通常弾の残り発射待ち時間。
+        /// 現在選択している弾の残り発射待ち時間。
         /// </summary>
-        public float RemainingCooldown => _remainingCooldown;
+        public float RemainingCooldown => GetRemainingCooldown(_input.SelectedProjectile);
 
         /// <summary>
         /// 発射に必要な担当を受け取る。
@@ -151,7 +157,7 @@ namespace TankGame.Projectiles
 
 
         /// <summary>
-        /// 発射待ち時間を進め、記録した要求を処理する。
+        /// 弾種ごとの発射待ち時間を進め、記録した要求を処理する。
         /// </summary>
         /// <param name="deltaTime">今回の物理更新時間。</param>
         public void UpdateShooting(float deltaTime)
@@ -167,17 +173,22 @@ namespace TankGame.Projectiles
                 return;
             }
 
-            _remainingCooldown = Mathf.Max(0f, _remainingCooldown - Mathf.Max(0f, deltaTime));
+            float elapsed = Mathf.Max(0f, deltaTime);
+            for (int i = 0; i < _remainingCooldowns.Length; i++)
+            {
+                _remainingCooldowns[i] = Mathf.Max(0f, _remainingCooldowns[i] - elapsed);
+            }
 
             bool requested = _firePending;
+            ProjectileType projectileType = _requestedProjectile;
             _firePending = false;
 
-            if (!requested || _remainingCooldown > 0f || !_playerTank.HasAimPoint)
+            if (!requested || GetRemainingCooldown(projectileType) > 0f || !_playerTank.HasAimPoint)
             {
                 return;
             }
 
-            if (!_settings.TryGetWeapon(ProjectileType.Normal, out WeaponSettings weapon))
+            if (!_settings.TryGetWeapon(projectileType, out WeaponSettings weapon))
             {
                 return;
             }
@@ -185,22 +196,42 @@ namespace TankGame.Projectiles
             bool fired = _projectiles.TryFire(_owner, _view.TurretPivot.position, _view.Muzzle.position, _view.Muzzle.forward, weapon);
             if (fired)
             {
-                _remainingCooldown = weapon.FireInterval;
+                _remainingCooldowns[(int)projectileType] = weapon.FireInterval;
             }
         }
 
         /// <summary>
-        /// 通常弾の発射要求を記録する。
+        /// 選択中の通常弾・跳弾の発射要求を記録する。
         /// </summary>
         /// <param name="value">発射入力の通知。</param>
         private void HandleFireRequested(Unit value)
         {
-            if (!CanOperate() || _input.SelectedProjectile != ProjectileType.Normal || _remainingCooldown > 0f)
+            ProjectileType projectileType = _input.SelectedProjectile;
+            bool supported = projectileType == ProjectileType.Normal || projectileType == ProjectileType.Ricochet;
+
+            if (!CanOperate() || !supported || GetRemainingCooldown(projectileType) > 0f)
             {
                 return;
             }
 
+            _requestedProjectile = projectileType;
             _firePending = true;
+        }
+
+        /// <summary>
+        /// 指定した弾の残り発射待ち時間を取得する。
+        /// </summary>
+        /// <param name="projectileType">取得する弾種。</param>
+        /// <returns>残り時間。対応する添字がない場合は0。</returns>
+        public float GetRemainingCooldown(ProjectileType projectileType)
+        {
+            int index = (int)projectileType;
+            if (index < 0 || index >= _remainingCooldowns.Length)
+            {
+                return 0f;
+            }
+
+            return _remainingCooldowns[index];
         }
 
         /// <summary>
@@ -219,13 +250,14 @@ namespace TankGame.Projectiles
         }
 
         /// <summary>
-        /// ゲーム開始・リトライで発射状態を初期化する。
+        /// ゲーム開始・リトライで全弾種の発射状態を初期化する。
         /// </summary>
         /// <param name="difficulty">開始する難易度。</param>
         private void HandleGameStarted(GameDifficulty difficulty)
         {
             _firePending = false;
-            _remainingCooldown = 0f;
+            Array.Clear(_remainingCooldowns, 0, _remainingCooldowns.Length);
+            _requestedProjectile = ProjectileType.Normal;
         }
 
         /// <summary>

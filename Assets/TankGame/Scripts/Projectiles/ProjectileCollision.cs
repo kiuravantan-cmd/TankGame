@@ -1,4 +1,4 @@
-﻿using TankGame.Combat;
+using TankGame.Combat;
 using TankGame.Data;
 using UnityEngine;
 
@@ -10,22 +10,22 @@ namespace TankGame.Projectiles
     public static class ProjectileCollision
     {
         /// <summary>
-        /// 開始位置と移動区間から、最初に当たる対象を取得する。
+        /// 開始位置と移動区間から命中結果を取得する。
         /// </summary>
         /// <param name="owner">弾を発射した対象。</param>
         /// <param name="origin">判定の開始位置。</param>
         /// <param name="displacement">今回移動する向きと距離。</param>
         /// <param name="settings">弾の半径と命中レイヤー。</param>
-        /// <param name="hitCollider">最初に当たるCollider。</param>
-        /// <returns>命中対象がある場合はtrue。</returns>
-        public static bool TryFindHit(
+        /// <param name="result">最初の命中結果。</param>
+        /// <returns>命中した場合はtrue。</returns>
+        public static bool TryFindHit (
             Damageable owner,
             Vector3 origin,
             Vector3 displacement,
             WeaponSettings settings,
-            out Collider hitCollider)
+            out ProjectileHit result)
         {
-            hitCollider = null;
+            result = null;
 
             Collider[] overlaps = Physics.OverlapSphere(
                 origin,
@@ -36,12 +36,12 @@ namespace TankGame.Projectiles
             for (int i = 0; i < overlaps.Length; i++)
             {
                 Collider candidate = overlaps[i];
-                if (IsOwnerCollider(candidate, owner))
+                if (candidate == null || IsOwnerCollider(candidate, owner))
                 {
                     continue;
                 }
 
-                hitCollider = candidate;
+                result = new ProjectileHit(candidate, 0f, Vector3.zero, true);
                 return true;
             }
 
@@ -62,6 +62,8 @@ namespace TankGame.Projectiles
                 );
 
             float nearestDistance = float.PositiveInfinity;
+            RaycastHit nearestHit = default;
+            bool found = false;
 
             for (int i = 0; i < hits.Length; i++)
             {
@@ -75,11 +77,19 @@ namespace TankGame.Projectiles
                 if (hit.distance < nearestDistance)
                 {
                     nearestDistance = hit.distance;
-                    hitCollider = hit.collider;
+                    nearestHit = hit;
+                    found = true;
                 }
             }
 
-            return hitCollider != null;
+            if (!found)
+            {
+                return false;
+            }
+
+            result = new ProjectileHit(nearestHit.collider, nearestHit.distance, nearestHit.normal, false);
+
+            return true;
         }
 
         /// <summary>
@@ -90,7 +100,7 @@ namespace TankGame.Projectiles
         /// <returns>発射元自身の場合はtrue。</returns>
         private static bool IsOwnerCollider(Collider collider, Damageable owner)
         {
-            return owner != null && collider.GetComponent<Damageable>() == owner;
+            return owner != null && collider.GetComponentInParent<Damageable>() == owner;
         }
     }
 }

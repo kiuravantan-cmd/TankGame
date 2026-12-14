@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using TankGame.Combat;
 using TankGame.Data;
@@ -31,9 +31,9 @@ namespace TankGame.Projectiles
         private readonly DamageService _damageService;
 
         /// <summary>
-        /// 現在飛んでいる通常弾。
+        /// 現在飛んでいる通常弾と跳弾。
         /// </summary>
-        private readonly List<NormalProjectile> _projectiles = new List<NormalProjectile>();
+        private readonly List<StraightProjectile> _projectiles = new List<StraightProjectile>();
 
         /// <summary>
         /// 更新中に一覧が初期化されたことを識別する番号。
@@ -90,13 +90,13 @@ namespace TankGame.Projectiles
 
 
         /// <summary>
-        /// 通常弾を発射する。砲身が遮られている場合は即座に命中する。
+        /// 通常弾または跳弾を発射する。砲身が遮られている場合は即座に命中する。
         /// </summary>
         /// <param name="owner">発射した対象。</param>
         /// <param name="barrelStart">砲塔側の判定開始位置。</param>
         /// <param name="muzzlePosition">弾の生成位置。</param>
         /// <param name="direction">発射方向。</param>
-        /// <param name="settings">通常弾の設定。</param>
+        /// <param name="settings">通常弾または跳弾の設定。</param>
         /// <returns>発射を受け付けた場合はtrue。</returns>
         public bool TryFire (
             Damageable owner,
@@ -113,15 +113,17 @@ namespace TankGame.Projectiles
             }
 
             if (owner == null || !owner.IsAlive ||
-                settings?.ProjectilePrefab == null || settings.ProjectileType != ProjectileType.Normal || settings.HitMask.value == 0 ||
+                settings == null || settings.ProjectilePrefab == null ||
+                (settings.ProjectileType != ProjectileType.Normal && settings.ProjectileType != ProjectileType.Ricochet) ||
+                settings.HitMask.value == 0 ||
                 direction.sqrMagnitude < 0.0001f)
             {
                 return false;
             }
 
-            if (ProjectileCollision.TryFindHit(owner, barrelStart, muzzlePosition - barrelStart, settings, out Collider hit))
+            if (ProjectileCollision.TryFindHit(owner, barrelStart, muzzlePosition - barrelStart, settings, out ProjectileHit hit))
             {
-                _damageService.TryApplyDamage(owner, hit.GetComponentInParent<Damageable>(), settings.Damage);
+                _damageService.TryApplyDamage(owner, hit.Collider.GetComponentInParent<Damageable>(), settings.Damage);
                 return true;
             }
 
@@ -130,7 +132,7 @@ namespace TankGame.Projectiles
             GameObject view = UnityEngine.Object.Instantiate(settings.ProjectilePrefab, muzzlePosition,
                 Quaternion.LookRotation(direction, Vector3.up), _stage.transform);
 
-            var projectile = new NormalProjectile(view, owner, direction, settings, _damageService);
+            var projectile = new StraightProjectile(view, owner, direction, settings, _damageService);
             _projectiles.Add(projectile);
 
             return true;
@@ -152,7 +154,7 @@ namespace TankGame.Projectiles
 
             for (int i = _projectiles.Count - 1; i >= 0; i--)
             {
-                NormalProjectile projectile = _projectiles[i];
+                StraightProjectile projectile = _projectiles[i];
                 bool alive = projectile.Tick(deltaTime);
 
                 if (version != _clearVersion)
