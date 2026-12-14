@@ -15,3 +15,6 @@ MonoBehaviour:
   _difficulty: 1
   _enemyCanShoot: 1
   _timeLimitSeconds: 120
+  _enemyShotInterval: 2
+  _enemyShotRange: 16
+  _enemyAimTolerance: 5

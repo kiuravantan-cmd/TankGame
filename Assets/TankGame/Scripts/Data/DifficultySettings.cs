@@ -19,6 +19,36 @@ namespace TankGame.Data
         private float _timeLimitSeconds = 120f;
 
         /// <summary>
+        /// 敵が通常弾を撃つ間隔。
+        /// </summary>
+        [SerializeField, Min(0.1f)] private float _enemyShotInterval = 2f;
+
+        /// <summary>
+        /// 敵が自機を狙う距離。
+        /// </summary>
+        [SerializeField, Min(1f)] private float _enemyShotRange = 16f;
+
+        /// <summary>
+        /// 発射を許可する照準のずれ。
+        /// </summary>
+        [SerializeField, Range(0.1f, 30f)] private float _enemyAimTolerance = 5f;
+
+        /// <summary>
+        /// 敵の射撃間隔。開始直後もこの時間だけ待つ。
+        /// </summary>
+        public float EnemyShotInterval => Mathf.Max(0.1f, _enemyShotInterval);
+
+        /// <summary>
+        /// 敵が自機を狙う最大距離。
+        /// </summary>
+        public float EnemyShotRange => Mathf.Max(1f, _enemyShotRange);
+
+        /// <summary>
+        /// 発射できる照準のずれの上限（度）。
+        /// </summary>
+        public float EnemyAimTolerance => Mathf.Clamp(_enemyAimTolerance, 0.1f, 30f);
+
+        /// <summary>
         /// 対応する難易度。
         /// </summary>
         public GameDifficulty Difficulty => _difficulty;

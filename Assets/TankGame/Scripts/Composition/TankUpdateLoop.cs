@@ -1,4 +1,5 @@
-﻿using TankGame.Projectiles;
+using TankGame.Combat;
+using TankGame.Projectiles;
 using TankGame.Tanks;
 using UnityEngine;
 using VContainer;
@@ -27,24 +28,40 @@ namespace TankGame.Composition
         private readonly ProjectileSystem _projectiles;
 
         /// <summary>
+        /// 全ての敵の行動。
+        /// </summary>
+        private readonly EnemyTankController _enemies;
+
+        /// <summary>
+        /// 時間と勝敗の判定。
+        /// </summary>
+        private readonly CombatRules _rules;
+
+        /// <summary>
         /// 更新する担当を受け取る。
         /// </summary>
         /// <param name="playerTank">移動と照準。</param>
         /// <param name="playerWeapon">発射操作。</param>
         /// <param name="projectiles">弾の更新。</param>
+        /// <param name="enemies">敵の移動と発射。</param>
+        /// <param name="rules">時間と勝敗の判定。</param>
         [Inject]
         public TankUpdateLoop (
             PlayerTankController playerTank,
             PlayerWeaponController playerWeapon,
-            ProjectileSystem projectiles)
+            ProjectileSystem projectiles,
+            EnemyTankController enemies,
+            CombatRules rules)
         {
             _playerTank = playerTank;
             _playerWeapon = playerWeapon;
             _projectiles = projectiles;
+            _enemies = enemies;
+            _rules = rules;
         }
 
         /// <summary>
-        /// 移動・車体回転、照準・砲塔回転の順に更新する。
+        /// 自機・敵・弾を更新し、全てのダメージが確定してから勝敗を調べる。
         /// </summary>
         public void FixedTick()
         {
@@ -53,7 +70,9 @@ namespace TankGame.Composition
             _playerTank.UpdateMovement(deltaTime);
             _playerTank.UpdateAim(deltaTime);
             _playerWeapon.UpdateShooting(deltaTime);
+            _enemies.Tick(deltaTime);
             _projectiles.Tick(deltaTime);
+            _rules.Tick(deltaTime);
         }
     }
 }

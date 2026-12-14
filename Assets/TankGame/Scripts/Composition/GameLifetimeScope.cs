@@ -1,4 +1,4 @@
-﻿using TankGame.Combat;
+using TankGame.Combat;
 using TankGame.Data;
 using TankGame.Game;
 using TankGame.Input;
@@ -89,6 +89,8 @@ namespace TankGame.Composition
             builder.RegisterEntryPoint<ProjectileSystem>(Lifetime.Scoped).AsSelf();
             builder.RegisterEntryPoint<PlayerWeaponController>(Lifetime.Scoped).AsSelf();
 
+            builder.RegisterEntryPoint<EnemyTankController>(Lifetime.Scoped).AsSelf();
+            builder.RegisterEntryPoint<CombatRules>(Lifetime.Scoped).AsSelf();
             builder.RegisterEntryPoint<TankUpdateLoop>(Lifetime.Scoped);
         }
     }

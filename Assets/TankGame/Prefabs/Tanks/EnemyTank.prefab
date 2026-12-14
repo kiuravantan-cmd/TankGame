@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 1332536386207025385}
   - component: {fileID: 3893843042432202738}
   - component: {fileID: 1099090808195288576}
+  - component: {fileID: 7998872678746524346}
   m_Layer: 9
   m_Name: EnemyTank
   m_TagString: Untagged
@@ -114,6 +115,22 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TankGame.Combat.Damageable
   _targetType: 1
+--- !u!114 &7998872678746524346
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 273123843648218808}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 324a7168e3bda1849a0440d1e5d20f76, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TankGame.Tanks.EnemyPatrolRoute
+  _waypointOffsets:
+  - {x: -1.25, y: 0, z: 0}
+  - {x: 1.25, y: 0, z: 0}
+  _arrivalDistance: 0.15
 --- !u!1 &2645080648950210549
 GameObject:
   m_ObjectHideFlags: 0
