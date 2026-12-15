@@ -1,3 +1,4 @@
+using System;
 using TankGame.Combat;
 using TankGame.Data;
 using TankGame.Game;
@@ -5,6 +6,7 @@ using TankGame.Input;
 using TankGame.Projectiles;
 using TankGame.Stage;
 using TankGame.Tanks;
+using TankGame.UI.Hud;
 using UnityEngine;
 using VContainer;
 using VContainer.Unity;
@@ -31,6 +33,9 @@ namespace TankGame.Composition
 
         [SerializeField, Header("ゲームを映すカメラ。")]
         private Camera _gameplayCamera;
+
+        [SerializeField, Header("シーンに配置したプレイ画面")]
+        private PlayView _playView;
 
         /// <summary>
         /// コンポーネントとゲーム処理を登録する。
@@ -92,6 +97,18 @@ namespace TankGame.Composition
             builder.RegisterEntryPoint<EnemyTankController>(Lifetime.Scoped).AsSelf();
             builder.RegisterEntryPoint<CombatRules>(Lifetime.Scoped).AsSelf();
             builder.RegisterEntryPoint<TankUpdateLoop>(Lifetime.Scoped);
+
+            if (_playView == null)
+            {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                Debug.LogError("GameLifetimeScopeのPlay Viewを割り当ててください。");
+#endif
+                return;
+            }
+
+
+            builder.RegisterInstance(_playView);
+            builder.RegisterEntryPoint<PlayPresenter>(Lifetime.Scoped);
         }
     }
 }

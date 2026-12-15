@@ -74,6 +74,12 @@ namespace TankGame.Projectiles
             new float[Enum.GetValues(typeof(ProjectileType)).Length];
 
         /// <summary>
+        /// 選択中の弾の発射待ち時間を通知する。
+        /// </summary>
+        private readonly ReactiveProperty<float> _selectedCooldown =
+            new ReactiveProperty<float>(0f);
+
+        /// <summary>
         /// 発射要求を受け取った時点の弾種。
         /// </summary>
         private ProjectileType _requestedProjectile;
@@ -92,6 +98,11 @@ namespace TankGame.Projectiles
         /// 現在選択している弾の残り発射待ち時間。
         /// </summary>
         public float RemainingCooldown => GetRemainingCooldown(_input.SelectedProjectile);
+
+        /// <summary>
+        /// 選択中の弾の残り発射待ち時間と、その変化。
+        /// </summary>
+        public ReadOnlyReactiveProperty<float> RemainingCooldownChanged => _selectedCooldown;
 
         /// <summary>
         /// 発射に必要な担当を受け取る。
@@ -153,6 +164,7 @@ namespace TankGame.Projectiles
             _gameFlow.ScreenChanged += HandleScreenChanged;
 
             _input.FireRequested.Subscribe(HandleFireRequested).AddTo(_subscriptions);
+            _input.ProjectileChanged.Subscribe(HandleProjectileChanged).AddTo(_subscriptions);
         }
 
 
@@ -179,6 +191,8 @@ namespace TankGame.Projectiles
                 _remainingCooldowns[i] = Mathf.Max(0f, _remainingCooldowns[i] - elapsed);
             }
 
+            _selectedCooldown.Value = RemainingCooldown;
+
             bool requested = _firePending;
             ProjectileType projectileType = _requestedProjectile;
             _firePending = false;
@@ -203,6 +217,7 @@ namespace TankGame.Projectiles
             if (fired)
             {
                 _remainingCooldowns[(int)projectileType] = weapon.FireInterval;
+                _selectedCooldown.Value = RemainingCooldown;
             }
         }
 
@@ -268,6 +283,7 @@ namespace TankGame.Projectiles
             _firePending = false;
             Array.Clear(_remainingCooldowns, 0, _remainingCooldowns.Length);
             _requestedProjectile = ProjectileType.Normal;
+            _selectedCooldown.Value = RemainingCooldown;
         }
 
         /// <summary>
@@ -277,6 +293,16 @@ namespace TankGame.Projectiles
         private void HandleScreenChanged(GameScreenState screen)
         {
             _firePending = false;
+        }
+
+        /// <summary>
+        /// 選択した弾の残り発射待ち時間を通知する。
+        /// </summary>
+        /// <param name="projectileType">選択した弾種。</param>
+        private void HandleProjectileChanged(ProjectileType projectileType)
+        {
+            _selectedCooldown.Value =
+                GetRemainingCooldown(projectileType);
         }
 
         /// <summary>
@@ -298,6 +324,8 @@ namespace TankGame.Projectiles
             }
 
             _subscriptions.Dispose();
+            _selectedCooldown.Dispose();
+
             _firePending = false;
             _isStarted = false;
         }

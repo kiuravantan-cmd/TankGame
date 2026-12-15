@@ -1308,6 +1308,7 @@ MonoBehaviour:
   _settings: {fileID: 11400000, guid: 8a12110ba6409c445998a1786fddfb7d, type: 2}
   _stage: {fileID: 1638968913}
   _gameplayCamera: {fileID: 437100652}
+  _playView: {fileID: 1651808130228366939}
 --- !u!114 &1415713828
 MonoBehaviour:
   m_ObjectHideFlags: 0
