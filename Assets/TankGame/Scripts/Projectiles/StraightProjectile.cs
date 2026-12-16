@@ -145,7 +145,7 @@ namespace TankGame.Projectiles
 
             _reflectionCount++;
 
-            _view.transform.position = positionOffset;
+            _view.transform.position += positionOffset;
             _view.transform.rotation = Quaternion.LookRotation(_direction, Vector3.up);
 
             return true;

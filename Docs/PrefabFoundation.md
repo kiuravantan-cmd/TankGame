@@ -32,7 +32,7 @@ Rigidbodyは重力なし・動的で、Y位置と全軸の物理回転を固定�
 
 床は20×20、上面はルート位置のY=0です。障害物は幅2・高さ2・奥行2で、底面がルート位置のY=0になります。ルートのScaleはすべて1です。
 
-障害物のObstacleViewには、それぞれDestructibleとIndestructibleを設定しています。耐久値・被弾・破壊は後続の実装で追加します。
+障害物のObstacleViewには、それぞれDestructibleとIndestructibleを設定しています。破壊可能な障害物はDamageableを持ち、CombatSessionでHPを初期化します。授業用ステージではシーン上のインスタンスのVisualとBoxColliderを同じ寸法へ調整しています。
 
 ## レイヤー
 
@@ -42,7 +42,7 @@ Ground、Tank、DestructibleObstacle、IndestructibleObstacle、Projectileを追
 
 ProjectウィンドウからPrefabをSceneへドラッグして配置できます。床のルートをY=0に置いた場合、戦車と障害物のルートもY=0にします。
 
-今回の作成ではTitleシーンへ配置していません。ゲーム開始時の生成、リトライ時の初期化、移動・発射は後続の機能へ接続します。
+TitleシーンのCombatStageへ配置しています。授業用の初期位置・壁の寸法・巡回範囲は[授業用ステージの配置と試し方](TeachingStage.md)を参照してください。ゲーム開始とリトライで位置・HPなどを初期化します。
 
 ## 確認済みの内容
 
