@@ -4,6 +4,7 @@ using TankGame.Data;
 using TankGame.Game;
 using TankGame.Input;
 using TankGame.Projectiles;
+using TankGame.Projectiles.Prediction;
 using TankGame.Stage;
 using TankGame.Tanks;
 using TankGame.UI.Hud;
@@ -36,6 +37,9 @@ namespace TankGame.Composition
 
         [SerializeField, Header("シーンに配置したプレイ画面")]
         private PlayView _playView;
+
+        [SerializeField, Header("シーンに配置した予測線の表示。")]
+        private ProjectilePreviewView _projectilePreviewView;
 
         /// <summary>
         /// コンポーネントとゲーム処理を登録する。
@@ -109,6 +113,18 @@ namespace TankGame.Composition
 
             builder.RegisterInstance(_playView);
             builder.RegisterEntryPoint<PlayPresenter>(Lifetime.Scoped);
+
+            if (_projectilePreviewView == null)
+            {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                Debug.LogError(
+                    "GameLifetimeScopeのProjectile Preview Viewを割り当ててください。");
+#endif
+                return;
+            }
+
+            builder.RegisterInstance(_projectilePreviewView);
+            builder.RegisterEntryPoint<ProjectilePreviewController>(Lifetime.Scoped).AsSelf();
         }
     }
 }

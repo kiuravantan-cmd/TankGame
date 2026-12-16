@@ -12,16 +12,6 @@ namespace TankGame.Projectiles
     public sealed class StraightProjectile : IProjectile
     {
         /// <summary>
-        /// 反射直後に壁の外側へ離す微小距離。
-        /// </summary>
-        private const float SurfaceOffset = 0.001f;
-
-        /// <summary>
-        /// 方向を計算できる長さか判断する基準。
-        /// </summary>
-        private const float DirectionEpsilon = 0.0001f;
-
-        /// <summary>
         /// 弾の見た目。
         /// </summary>
         private readonly GameObject _view;
@@ -140,35 +130,22 @@ namespace TankGame.Projectiles
         /// <returns>反射した場合はtrue。</returns>
         private bool TryReflect(ProjectileHit hit)
         {
-            if (_settings.ProjectileType != ProjectileType.Ricochet ||
-                hit.StartedOverlapping ||
-                _reflectionCount >= _settings.MaxReflectionCount)
+            if (!ProjectileReflection.TryCalculate(
+                _settings,
+                hit,
+                _direction,
+                _reflectionCount,
+                out Vector3 reflectedDirection,
+                out Vector3 positionOffset))
             {
                 return false;
             }
 
-            ObstacleView obstacle = hit.Collider.GetComponentInParent<ObstacleView>();
-            if (obstacle == null || obstacle.ObstacleType != ObstacleType.Indestructible)
-            {
-                return false;
-            }
-
-            if (hit.Normal.sqrMagnitude < DirectionEpsilon)
-            {
-                return false;
-            }
-
-            Vector3 normal = hit.Normal.normalized;
-            if (Vector3.Dot(_direction, normal) >= 0)
-            {
-                return false;
-            }
-
-            _direction = Vector3.Reflect(_direction, normal).normalized;
+            _direction = reflectedDirection;
 
             _reflectionCount++;
 
-            _view.transform.position += normal * SurfaceOffset;
+            _view.transform.position = positionOffset;
             _view.transform.rotation = Quaternion.LookRotation(_direction, Vector3.up);
 
             return true;
