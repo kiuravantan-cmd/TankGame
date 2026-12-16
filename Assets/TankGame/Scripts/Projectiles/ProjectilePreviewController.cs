@@ -9,6 +9,7 @@ using TankGame.Tanks;
 using UnityEngine;
 using VContainer;
 using VContainer.Unity;
+using static UnityEditor.Rendering.CameraUI;
 
 namespace TankGame.Projectiles.Prediction
 {
@@ -155,22 +156,69 @@ namespace TankGame.Projectiles.Prediction
             }
 
             ProjectileType projectileType = _input.SelectedProjectile;
-            if ((projectileType != ProjectileType.Normal && projectileType != ProjectileType.Ricochet)
-                || !_settings.TryGetWeapon(projectileType, out WeaponSettings weapon))
+            if (!_settings.TryGetWeapon(projectileType, out WeaponSettings weapon))
             {
                 _view.Hide();
                 return;
             }
 
-            StraightProjectilePrediction.Calculate(
+            switch (projectileType)
+            {
+                case ProjectileType.Area:
+                    UpdateAreaPreview(weapon);
+                    break;
+
+                case ProjectileType.Normal:
+                case ProjectileType.Ricochet:
+                    StraightProjectilePrediction.Calculate(
+                            _owner,
+                            _tankView.TurretPivot.position,
+                            _tankView.Muzzle.position,
+                            _tankView.Muzzle.forward,
+                            weapon,
+                            _positions);
+
+                    _view.Show(_positions, projectileType);
+                    break;
+
+                default:
+                    _view.Hide();
+                    break;
+            }
+        }
+
+        /// <summary>
+        /// 範囲弾の放物線と着弾範囲を更新する。
+        /// </summary>
+        /// <param name="weapon">範囲弾の設定。</param>
+        private void UpdateAreaPreview(WeaponSettings weapon)
+        {
+            if (!_view.IsAreaConfigured)
+            {
+                _view.Hide();
+                return;
+            }
+
+            if (!AreaProjectilePrediction.TryCalculate(
                 _owner,
                 _tankView.TurretPivot.position,
                 _tankView.Muzzle.position,
-                _tankView.Muzzle.forward,
+                _playerTank.AimPoint,
+                _stage.GroundHeight,
                 weapon,
-                _positions);
+                Time.fixedDeltaTime,
+                _positions,
+                out Vector3 impactPosition))
+            {
+                _view.Hide();
+                return;
+            }
 
-            _view.Show(_positions, projectileType);
+            _view.ShowArea(
+                _positions,
+                impactPosition,
+                weapon.ExplosionRadius,
+                _stage.GroundHeight);
         }
 
         /// <summary>
