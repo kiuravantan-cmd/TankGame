@@ -46,12 +46,10 @@ namespace TankGame.Projectiles
                 return false;
             }
 
-            Vector3 acceleration = Vector3.down * gravity;
-
-            // 初速度 = (着弾位置 − 開始位置 − 1 / 2 × 重力加速度 × T²) ÷ T
-            velocity = (target - start - acceleration * (0.5f * flightTime * flightTime)) / flightTime;
-
-            return velocity.y > 0f;
+            // TODO[実装03-A] 指定した飛行時間でtargetへ届く初速度を求める。
+            // 重力は下向き。velocityへ結果を入れ、上向きに発射できるときだけtrueを返す。
+            // 実装03-Bと一緒に仕上げる。開始用：範囲弾を生成しない。
+            return false;
         }
 
         /// <summary>
@@ -64,8 +62,10 @@ namespace TankGame.Projectiles
         /// <returns>放物線上の位置。</returns>
         public static Vector3 CalculatePosition(Vector3 start, Vector3 initialVelocity, float gravity, float time)
         {
-            // 位置 = 開始位置 + 初速度 × 時間 + 1 / 2 × 重力加速度 × 時間²
-            return start + initialVelocity * time + Vector3.down * (0.5f * gravity * time * time);
+            // TODO[実装03-B] 開始位置・初速度・重力・経過時間から弾の位置を求める。
+            // 実装03-Aと一緒に仕上げる。実弾と予測線の両方から呼ばれる。
+            // 開始用：開始位置を返す。03-Aがfalseなので範囲弾はまだ生成されない。
+            return start;
         }
     }
 }

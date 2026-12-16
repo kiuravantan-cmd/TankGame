@@ -94,7 +94,6 @@ namespace TankGame.Combat
             }
 
             var processedTargets = new HashSet<Damageable>();
-            float radiusSquared = radius * radius;
             int damagedCount = 0;
 
             for (int i = 0; i < targets.Count; i++)
@@ -106,9 +105,10 @@ namespace TankGame.Combat
                     continue;
                 }
 
-                Vector3 offset = target.transform.position - center;
-                offset.y = 0f;
-                if (offset.sqrMagnitude > radiusSquared)
+                // TODO[実装05-A] 中心から対象までの水平距離の二乗で、円内か判断する。
+                // Yは比べず、円周上も含める。開始用：範囲ダメージを与えない。
+                bool isInsideRadius = false;
+                if (!isInsideRadius)
                 {
                     continue;
                 }
@@ -120,7 +120,10 @@ namespace TankGame.Combat
                     targetPoint = targetCollider.bounds.center;
                 }
 
-                if (Physics.Linecast(center, targetPoint, blockingMask, QueryTriggerInteraction.Ignore))
+                // TODO[実装05-B] centerからtargetPointまでに、blockingMaskの壁があるか調べる。
+                // 開始用：遮断しない。05-Aだけでは壁越しに当たるため、05-Bも同じ段階で仕上げる。
+                bool isBlocked = false;
+                if (isBlocked)
                 {
                     continue;
                 }

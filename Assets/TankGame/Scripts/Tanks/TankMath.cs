@@ -20,20 +20,10 @@ namespace TankGame.Tanks
         /// <returns>長さが1以下の水平移動方向。</returns>
         public static Vector3 CalculateMoveDirection(Vector2 input, Vector3 cameraRight)
         {
-            Vector3 right = Vector3.ProjectOnPlane(cameraRight, Vector3.up);
-
-            if (right.sqrMagnitude < DirectionEpsilon)
-            {
-                right = Vector3.right;
-            }
-
-            right.Normalize();
-
-            Vector3 forward = Vector3.Cross(right, Vector3.up);
-
-            Vector3 direction = right * input.x + forward * input.y;
-
-            return Vector3.ClampMagnitude(direction, 1f);
+            // TODO[実装01-A] カメラの右方向を地面へ投影し、前方向も求める。
+            // 入力と2方向を組み合わせ、斜め移動でも長さが1を超えないようにする。
+            // 開始用：ワールドのX・Z方向へ移動する。現在のカメラ配置では操作できる。
+            return new Vector3(input.x, 0f, input.y);
         }
 
 
@@ -84,7 +74,9 @@ namespace TankGame.Tanks
 
             Quaternion target = Quaternion.LookRotation(direction.normalized, Vector3.up);
 
-            return Quaternion.RotateTowards(current, target, Mathf.Max(0f, maxDegreesDelta));
+            // TODO[実装01-B] 今の回転から目標へ、maxDegreesDelta以内で回転する。
+            // 開始用：すぐ目標へ向ける。照準と通常弾はこの状態でも使える。
+            return target;
         }
     }
 }

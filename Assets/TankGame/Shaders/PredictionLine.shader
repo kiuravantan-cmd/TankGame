@@ -1,4 +1,4 @@
-Shader "TankGame/PredictionLine"
+﻿Shader "TankGame/PredictionLine"
 {
     Properties
     {
@@ -104,22 +104,10 @@ Shader "TankGame/PredictionLine"
                 // マテリアル色とLineRendererの頂点色を掛ける。
                 half4 color = _BaseColor * input.color;
 
-                // 0除算を避けるため、周期に下限を設ける。
-                float period = max(_DashPeriod, 0.0001);
-
-                // 正の速度では、線の始点から終点へ模様が流れる。
-                float shiftedU = input.uv.x - _Time.y * _ScrollSpeed;
-
-                // 0以上1未満の値を繰り返す。
-                float phase = frac(shiftedU / period);
-
-                // 表示割合以下の部分を線、それ以外を隙間にする。
-                float dashMask = step(phase, saturate(_DashRatio));
-
-                // 単色なら常に表示し、破線ならマスクを適用する。
-                float visibility = lerp(1.0, dashMask, saturate(_UseDashes));
-
-                color.a *= visibility;
+                // TODO[実装06-A] UVから周期と表示割合を使って破線を作る。
+                // TODO[実装06-B] 時間と速度を使い、破線の模様を流す。
+                // _UseDashesが0なら単色、1なら破線になるよう、透明度へ反映する。
+                // 開始用：すべてのマテリアルを単色で表示する。
 
                 // 隙間など、透明な部分は描画しない。
                 clip(color.a - 0.001h);

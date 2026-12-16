@@ -130,12 +130,10 @@ namespace TankGame.Projectiles.Prediction
 
             for (int i = 0; i < CircleSegmentCount; i++)
             {
-                float angle = Mathf.PI * 2f * i / CircleSegmentCount;
-
-                Vector3 offset = new Vector3(
-                    Mathf.Cos(angle) * radius,
-                    0,
-                    Mathf.Sin(angle) * radius);
+                // TODO[実装04-C] 実装04-Aの円周の計算を、予測表示にも使う。
+                // この線はワールド座標なので、下の行でcenterを足す。
+                // 開始用：頂点を中心にまとめ、範囲円を表示しない。
+                Vector3 offset = Vector3.zero;
 
                 _areaCircle.SetPosition(i, center + offset);
             }

@@ -83,7 +83,9 @@ namespace TankGame.Projectiles
 
             _elapsedTime += Mathf.Max(0f, deltaTime);
 
-            float progress = Mathf.Clamp01(_elapsedTime / _duration);
+            // TODO[実装04-B] 経過時間と演出時間から、0～1の進み具合を求める。
+            // 開始用：完成した半径のまま表示する。終了と片付けは下の処理が行う。
+            float progress = 1f;
 
             SetRadius(_radius * progress);
 
@@ -98,8 +100,10 @@ namespace TankGame.Projectiles
         {
             for (int i = 0; i < SegmentCount; i++)
             {
-                float angle = Mathf.PI * 2f * i / SegmentCount;
-                _line.SetPosition(i, new Vector3(Mathf.Cos(angle) * radius, 0f, Mathf.Sin(angle) * radius));
+                // TODO[実装04-A] i番目の角度を求め、半径radiusの円周上へ頂点を置く。
+                // この線はローカル座標。円の中心は_viewのTransformが持つ。
+                // 開始用：頂点を中心にまとめ、円を表示しない。
+                _line.SetPosition(i, Vector3.zero);
             }
         }
 

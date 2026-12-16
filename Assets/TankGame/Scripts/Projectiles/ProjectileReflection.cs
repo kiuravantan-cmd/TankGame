@@ -61,19 +61,11 @@ namespace TankGame.Projectiles
                 return false;
             }
 
-            Vector3 normal = hit.Normal.normalized;
-
-            // 壁から離れる方向なら反射させない。
-            if (Vector3.Dot(direction, normal) >= 0)
-            {
-                return false;
-            }
-
-            reflectedDirection = Vector3.Reflect(direction.normalized, normal).normalized;
-
-            positionOffset = normal * SurfaceOffset;
-
-            return true;
+            // TODO[実装02] 法線を使って、壁へ向かう弾だけを反射させる。
+            // reflectedDirectionへ反射方向、positionOffsetへ壁から離す補正を入れる。
+            // 成功時はtrueを返す。同じ関数を実弾と予測線が使う。
+            // 開始用：反射せず、最初の壁で弾と予測線が止まる。
+            return false;
         }
     }
 }
