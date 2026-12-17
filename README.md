@@ -22,10 +22,7 @@ Unityの正確なバージョンは`ProjectSettings/ProjectVersion.txt`、パッ
 
 ## 開き方
 
-1. このリポジトリを取得する。
-2. Unity Hubから、`Assets`・`Packages`・`ProjectSettings`があるフォルダを追加する。
-3. Unity 6000.3.14f1で開き、パッケージとアセットの読み込みを待つ。
-4. `Assets/TankGame/Scenes/Title.unity`を開き、Playを押す。
+配布ZIPを展開し、`Assets`・`Packages`・`ProjectSettings`があるフォルダーをUnity Hubへ追加します。Unity 6000.3.14f1で開き、`Assets/TankGame/Scenes/Title.unity`を再生してイージーを選びます。授業ごとの準備は[配布手順と授業開始チェック](Docs/StudentDistribution.md)を参照してください。
 
 ## 現在できる画面操作
 
