@@ -60,9 +60,8 @@ namespace TankGame.Tanks
         /// <param name="direction">長さが1以下の移動方向。</param>
         public void Move(Vector3 direction)
         {
-            direction.y = 0f;
-            direction = Vector3.ClampMagnitude(direction, 1f);
-
+            // TODO[12/19 1.4] 地面に沿わせ、入力の長さを1以下にする。
+            // 開始時は呼び出し元が用意した平面上の方向を使う。
             _view.Rigidbody.linearVelocity = direction * _settings.MoveSpeed;
         }
 
@@ -87,13 +86,12 @@ namespace TankGame.Tanks
         /// <param name="deltaTime">今回の更新時間。</param>
         public void AimAt(Vector3 aimPoint, float deltaTime)
         {
-            Vector3 direction = aimPoint - _view.TurretPivot.position;
-
-            _view.TurretPivot.rotation = 
-                TankMath.RotateTowardsDirection(
+            // TODO[12/19 2.4] 砲塔の設定から今回の回転角度を求める。
+            // 開始用の回転計算は角度の上限を使わない。
+            _view.TurretPivot.rotation = TankMath.RotateTowardsDirection(
                 _view.TurretPivot.rotation,
-                direction,
-                _settings.TurretTurnSpeed * deltaTime);
+                aimPoint - _view.TurretPivot.position,
+                0f);
         }
 
         /// <summary>

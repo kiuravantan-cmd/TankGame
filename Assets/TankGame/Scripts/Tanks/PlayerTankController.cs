@@ -164,10 +164,9 @@ namespace TankGame.Tanks
                 return;
             }
 
-            Vector3 direction = TankMath.CalculateMoveDirection(_input.MoveInput, _camera.transform.right);
-
-            _motor.Move(direction);
-            _motor.RotateBody(direction, deltaTime);
+            // TODO[12/19 1.5] カメラ基準の計算を使い、車体の回転までつなぐ。
+            Vector2 move = _input.MoveInput;
+            _motor.Move(new Vector3(move.x, 0f, move.y));
         }
 
         /// <summary>
@@ -183,14 +182,21 @@ namespace TankGame.Tanks
                 return;
             }
 
-            if (!TankMath.TryGetAimPoint(_camera, _input.AimScreenPosition, _stage.GroundHeight, out Vector3 aimPoint))
+            // TODO[12/19 2.3] 地面Colliderによる照準を、水平面を使う計算に切り替える。
+            Vector2 screenPosition = _input.AimScreenPosition;
+            if (!_camera.pixelRect.Contains(screenPosition) ||
+                !Physics.Raycast(
+                    _camera.ScreenPointToRay(screenPosition),
+                    out RaycastHit groundHit,
+                    _camera.farClipPlane,
+                    LayerMask.GetMask("Ground"),
+                    QueryTriggerInteraction.Ignore))
             {
                 return;
             }
 
-            AimPoint = aimPoint;
+            AimPoint = groundHit.point;
             HasAimPoint = true;
-
             _motor.AimAt(AimPoint, deltaTime);
         }
 

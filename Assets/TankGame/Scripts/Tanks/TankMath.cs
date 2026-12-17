@@ -37,23 +37,10 @@ namespace TankGame.Tanks
         /// <returns>照準位置を取得できた場合はtrue。</returns>
         public static bool TryGetAimPoint(Camera camera, Vector2 screenPosition, float groundHeight, out Vector3 aimPoint)
         {
+            // TODO[12/19 2.2] Rayと水平面の交点を求める。
+            // 開始時の地面Colliderによる照準はPlayerTankControllerが担当する。
             aimPoint = Vector3.zero;
-            if (camera == null || !camera.pixelRect.Contains(screenPosition))
-            {
-                return false;
-            }
-
-            Ray ray = camera.ScreenPointToRay(screenPosition);
-
-            var groundPlane = new Plane(Vector3.up, new Vector3(0f, groundHeight, 0f));
-
-            if (!groundPlane.Raycast(ray, out float distance))
-            {
-                return false;
-            }
-
-            aimPoint = ray.GetPoint(distance);
-            return true;
+            return false;
         }
 
         /// <summary>
