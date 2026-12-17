@@ -70,7 +70,7 @@ TankUpdateLoop → 移動・照準 → 発射 → 敵 → 弾 → 勝敗 → 予
 
 * TankMotor：移動速度・更新時間を使う移動、Rigidbodyへの反映、姿勢の初期化。
 * TankMath.TryGetAimPoint：マウスの画面座標から地面上の位置を取得する処理。
-* ProjectileCollision：球の大きさを持つ弾の衝突判定。発射した自分は除外する。
+* ProjectileCollision：球の大きさを持つ弾の衝突判定。発射した自分は除外する。現在の配布版には試し撃ち用の処理が入っている。移動・照準の後に扱う授業の範囲は、[通常弾で学ぶ当たり判定](MathPhysicsTeachingPlan.md#通常弾で学ぶ当たり判定)を参照する。
 * ProjectileReflection.TryCalculateの前半：弾種・壁の種類・反射回数などの条件。
 * BallisticMath.ClampTarget：最大射程への制限。実装01のベクトルの長さとつなげて読む。
 * ProjectileSystemと各Projectile：生成、寿命、着弾、リストの更新、片付け。
