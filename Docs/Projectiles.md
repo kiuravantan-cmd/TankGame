@@ -79,6 +79,6 @@ StraightProjectileではVector3.Reflectを使用する。命中までに進ん�
 * Materials/Projectiles/AreaProjectile.matとAreaExplosion.mat：弾と円の色。
 * Data/Weapons/AreaWeaponSettings.asset：上記Prefabと、飛行・範囲・遮断の設定。
 
-対象ルートのXZ座標が円内にあり、爆発位置から対象まで破壊不可能な壁で遮られていない場合に1回だけダメージを与える。円周上の対象も含める。円が広がっている間に追加のダメージは与えない。円表示と範囲攻撃の計算は、数学・物理の講義で扱う。対応先は[MathPhysicsTeachingPlan.md](MathPhysicsTeachingPlan.md)を参照する。
+対象ルートのXZ座標が円内にあり、爆発位置から対象まで破壊不可能な壁で遮られていない場合に1回だけダメージを与える。円周上の対象も含める。円が広がっている間に追加のダメージは与えない。円表示と範囲攻撃の計算は、数学・物理の講義で扱う。授業で実装する場所は[学生配布版の開始状態](StudentStart.md)を参照する。
 
 Prefabの参照、射程制限、初速度と到達位置、範囲の境界、重複対象と自分の除外、壁による遮断、3キーからの発射、上昇、円の頂点、単発ダメージ、片付け、ポーズとリトライなど20項目を確認した。

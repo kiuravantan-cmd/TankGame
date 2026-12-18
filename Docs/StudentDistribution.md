@@ -33,18 +33,6 @@
 | 05 円内と壁の判定 | 発射前の範囲円が見え、着弾後に円が広がる | StageCheck・区画5と6 |
 | 06 予測線のシェーダー | 予測線が単色で見え、着弾時の円内ダメージと壁の遮断が動く | StageCheck・区画5と6 |
 
-## 講師の配布準備
-
-1. SourceTreeか `git status --short --branch` で、`student`に配布内容がコミット済みか確認する。`git rev-parse --short student` で配布するコミットを控える。
-2. リポジトリのフォルダーで、次のコマンドを実行する。ZIPには`student`のコミットに含まれるファイルが入り、`Assets`内の`.meta`や導入済みのR3本体も一緒に渡せる。講師は完成したZIPを授業で共有する。
-
-   ```powershell
-   git archive --format=zip --prefix=TankGame-student/ -o ../TankGame-student.zip student
-   ```
-
-3. 配布前にZIPを別フォルダーへ展開し、学生と同じUnityで開く。初回のパッケージ解決、`Title`の起動、上の開始チェックを確認する。授業で使う`StageCheck`の区画も開き、その段階の動きを試す。
-4. 学生にはZIPと一緒に、**使用するUnityバージョン・今日の実装番号・開くシーン**を伝える。初回のパッケージ取得は時間がかかることがあるため、授業前に教室のPCで一度開いておく。
-
 ## うまく開けないとき
 
 | 症状 | 確認すること |

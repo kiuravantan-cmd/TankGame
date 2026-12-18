@@ -46,8 +46,6 @@ WASDで移動し、マウスが指す方向へ砲塔を回転します。1キー
 ## 資料
 
 * [ゲーム仕様書](Docs/Specifications/GameSpecification.md)
-* [講師側の実装計画](Docs/TeacherImplementationPlan.md)
-* [数学・物理の講義計画](Docs/MathPhysicsTeachingPlan.md)
 * [授業用ステージの配置と試し方](Docs/TeachingStage.md)
 * [数学・物理の動作確認用シーン](Docs/StageCheck.md)
 * [フォルダ構成と配置のルール](Docs/ProjectStructure.md)
