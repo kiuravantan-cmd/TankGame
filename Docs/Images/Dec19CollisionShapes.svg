@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="334" viewBox="0 0 900 334" role="img" aria-labelledby="title desc">
+  <title id="title">当たり判定に使う6つの形</title>
+  <desc id="desc">点、線分、円、球、ボックスと、回転した箱をワールド軸に平行な枠で囲むAABB。</desc>
+  <defs>
+    <style>
+      .panel { fill:#f7faff; stroke:#cfdae5; }
+      .label { font: bold 19px "Noto Sans CJK JP", Meiryo, sans-serif; fill:#122e49; }
+      .small { font: 14px "Noto Sans CJK JP", Meiryo, sans-serif; fill:#304f67; }
+      .shape { fill:#d8eef9; stroke:#075d8f; stroke-width:2.5; stroke-linejoin:round; }
+      .line { fill:none; stroke:#075d8f; stroke-width:2.5; }
+      .dot { fill:#075d8f; }
+      .dash { fill:none; stroke:#ab580b; stroke-width:2.2; stroke-dasharray:6 4; }
+    </style>
+  </defs>
+  <rect width="900" height="334" fill="#fff"/>
+  <g transform="translate(6 7)">
+    <rect class="panel" width="286" height="152" rx="10"/>
+    <text class="label" x="16" y="30">点</text>
+    <path d="M75 95H208 M135 53V122" stroke="#b7c8d5" fill="none"/>
+    <circle cx="135" cy="95" r="6" class="dot"/>
+    <text class="small" x="16" y="134">位置 P</text>
+  </g>
+  <g transform="translate(307 7)">
+    <rect class="panel" width="286" height="152" rx="10"/>
+    <text class="label" x="16" y="30">線分</text>
+    <path d="M81 106L203 57" class="line"/>
+    <circle cx="81" cy="106" r="4.5" class="dot"/><circle cx="203" cy="57" r="4.5" class="dot"/>
+    <text class="small" x="63" y="106">A</text><text class="small" x="212" y="59">B</text>
+    <text class="small" x="16" y="134">AからBまで。太さ0</text>
+  </g>
+  <g transform="translate(608 7)">
+    <rect class="panel" width="286" height="152" rx="10"/>
+    <text class="label" x="16" y="30">円（2D）</text>
+    <circle cx="143" cy="78" r="35" class="shape"/>
+    <circle cx="143" cy="78" r="4" class="dot"/><path d="M143 78H178" class="line"/>
+    <text class="small" x="153" y="73">r</text>
+    <text class="small" x="16" y="134">平面上の中心と半径</text>
+  </g>
+  <g transform="translate(6 174)">
+    <rect class="panel" width="286" height="152" rx="10"/>
+    <text class="label" x="16" y="30">球（3D）</text>
+    <circle cx="143" cy="78" r="35" class="shape"/>
+    <ellipse cx="143" cy="78" rx="35" ry="13" fill="none" stroke="#3a7899" stroke-dasharray="4 3"/>
+    <path d="M143 78H178" class="line"/><circle cx="143" cy="78" r="4" class="dot"/>
+    <text class="small" x="152" y="71">r</text>
+    <text class="small" x="16" y="134">3D空間の中心と半径</text>
+  </g>
+  <g transform="translate(307 174)">
+    <rect class="panel" width="286" height="152" rx="10"/>
+    <text class="label" x="16" y="30">ボックス</text>
+    <path d="M93 62l84 15v36l-84-15z" class="shape"/>
+    <path d="M93 62l36-21 84 15-36 21z" class="shape"/>
+    <path d="M177 77l36-21v36l-36 21z" class="shape"/>
+    <text class="small" x="16" y="134">幅・高さ・奥行きと向き</text>
+  </g>
+  <g transform="translate(608 174)">
+    <rect class="panel" width="286" height="152" rx="10"/>
+    <text class="label" x="16" y="30">AABB（上から見た図）</text>
+    <polygon points="88,69 178,44 195,86 105,111" class="shape"/>
+    <rect x="88" y="44" width="107" height="67" class="dash"/>
+    <text class="small" x="16" y="134">破線は軸に平行な外枠</text>
+  </g>
+</svg>

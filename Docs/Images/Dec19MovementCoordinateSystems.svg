@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="301" viewBox="0 0 900 301" role="img" aria-labelledby="title desc">
+  <title id="title">カメラの向きによって、DとWが進むワールド方向が変わる</title>
+  <desc id="desc">XZ平面を上から見て、固定した+X軸を右、+Z軸を上に描く。左ではDが+X、Wが+Zへ進む。右ではカメラの右が+Zを向いたためDが+Z、Wが−Xへ進む。</desc>
+  <defs>
+    <style>
+      .heading{font:bold 18px "Noto Sans CJK JP",Meiryo,sans-serif;fill:#15314a}
+      .caption{font:16px "Noto Sans CJK JP",Meiryo,sans-serif;fill:#15314a}
+      .axislabel{font:14px "Noto Sans CJK JP",Meiryo,sans-serif;fill:#43596a}
+      .key{font:bold 15px "Noto Sans CJK JP",Meiryo,sans-serif}
+    </style>
+    <marker id="axis" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#879aad"/></marker>
+    <marker id="right" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#075d94"/></marker>
+    <marker id="forward" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#087359"/></marker>
+    <g id="axes">
+      <path d="M63 166H375 M220 236V71" fill="none" stroke="#879aad" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#axis)"/>
+      <text x="378" y="171" class="axislabel">+X</text>
+      <text x="47" y="171" class="axislabel">−X</text>
+      <text x="231" y="77" class="axislabel">+Z</text>
+    </g>
+  </defs>
+  <rect width="900" height="301" fill="#fff"/>
+  <g transform="translate(7 4)">
+    <rect width="436" height="290" rx="12" fill="#f7faff" stroke="#cfdae5"/>
+    <text x="18" y="32" class="heading">カメラの右がワールドの +X を向く</text>
+    <use href="#axes"/>
+    <path d="M220 166H311" stroke="#075d94" stroke-width="4" marker-end="url(#right)"/>
+    <path d="M220 166V104" stroke="#087359" stroke-width="4" marker-end="url(#forward)"/>
+    <circle cx="220" cy="166" r="4" fill="#15314a"/>
+    <text x="267" y="155" fill="#075d94" class="key">D</text>
+    <text x="234" y="130" fill="#087359" class="key">W</text>
+    <text x="18" y="271" class="caption">D → +X、W → +Z</text>
+  </g>
+  <g transform="translate(457 4)">
+    <rect width="436" height="290" rx="12" fill="#f7faff" stroke="#cfdae5"/>
+    <text x="18" y="32" class="heading">カメラの右がワールドの +Z を向く</text>
+    <use href="#axes"/>
+    <path d="M220 166V104" stroke="#075d94" stroke-width="4" marker-end="url(#right)"/>
+    <path d="M220 166H129" stroke="#087359" stroke-width="4" marker-end="url(#forward)"/>
+    <circle cx="220" cy="166" r="4" fill="#15314a"/>
+    <text x="234" y="130" fill="#075d94" class="key">D</text>
+    <text x="169" y="155" fill="#087359" class="key">W</text>
+    <text x="18" y="271" class="caption">D → +Z、W → −X</text>
+  </g>
+</svg>

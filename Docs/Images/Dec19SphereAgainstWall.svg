@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="916" height="402" viewBox="0 0 916 402" role="img" aria-labelledby="title desc">
+  <title id="title">球の中心Cから壁の最も近い点Qを求める</title>
+  <desc id="desc">Yが1の断面。左の球は壁の面と重なる。右の球はX方向とZ方向の差がそれぞれ半径未満でも、角までの斜めの距離が半径より長いので当たらない。</desc>
+  <defs>
+    <style>
+      .heading { font:bold 19px "Noto Sans CJK JP", Meiryo, sans-serif; fill:#142f47; }
+      .body { font:16px "Noto Sans CJK JP", Meiryo, sans-serif; fill:#183951; }
+      .small { font:14px "Noto Sans CJK JP", Meiryo, sans-serif; fill:#304f67; }
+      .axis { fill:none; stroke:#8ba4ba; stroke-width:1.2; }
+      .wall { fill:#dbe5ed; stroke:#536b81; stroke-width:2; }
+      .sphere { fill:#b4e4f7; fill-opacity:.65; stroke:#075d8f; stroke-width:2.5; }
+      .distance { stroke:#ad550b; stroke-width:3; }
+      .center { fill:#075d8f; }
+      .near { fill:#ad550b; }
+    </style>
+    <g id="wall">
+      <path class="axis" d="M36 64V342H419 M212 338v8 M388 338v8 M31 254h10 M31 78h10"/>
+      <rect x="212" y="78" width="176" height="176" class="wall"/>
+      <text class="body" x="291" y="122">壁</text>
+      <text class="small" x="414" y="330">X</text>
+      <text class="small" x="26" y="59">Z</text>
+      <text class="small" x="208" y="360">2</text>
+      <text class="small" x="384" y="360">4</text>
+      <text class="small" x="15" y="258">1</text>
+      <text class="small" x="15" y="82">3</text>
+    </g>
+  </defs>
+  <rect width="916" height="402" fill="#fff"/>
+  <rect x="7" y="5" width="443" height="390" rx="12" fill="#f7faff" stroke="#cfdae5"/>
+  <rect x="465" y="5" width="443" height="390" rx="12" fill="#f7faff" stroke="#cfdae5"/>
+  <g transform="translate(7 0)">
+    <text class="heading" x="18" y="36">面に当たる</text>
+    <use href="#wall"/>
+    <circle cx="185.6" cy="166" r="44" class="sphere"/>
+    <line x1="185.6" y1="166" x2="212" y2="166" class="distance"/>
+    <circle cx="185.6" cy="166" r="4.3" class="center"/>
+    <circle cx="212" cy="166" r="4.3" class="near"/>
+    <text class="body" x="172" y="155">C</text>
+    <text class="body" x="220" y="164">Q</text>
+    <text class="body" x="18" y="383">距離 0.30 は半径 0.50 以下</text>
+  </g>
+  <g transform="translate(465 0)">
+    <text class="heading" x="18" y="36">角には当たらない</text>
+    <use href="#wall"/>
+    <circle cx="176.8" cy="289.2" r="44" class="sphere"/>
+    <path d="M176.8 289.2H212V254" fill="none" stroke="#8e9eaa" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <line x1="176.8" y1="289.2" x2="212" y2="254" class="distance"/>
+    <circle cx="176.8" cy="289.2" r="4.3" class="center"/>
+    <circle cx="212" cy="254" r="4.3" class="near"/>
+    <text class="body" x="161" y="306">C</text>
+    <text class="body" x="220" y="250">Q</text>
+    <text class="small" x="215" y="279">0.40</text>
+    <text class="small" x="178" y="315">0.40</text>
+    <text class="body" x="18" y="383">斜めの距離 約 0.57 は半径 0.50 より長い</text>
+  </g>
+</svg>
