@@ -62,6 +62,9 @@ namespace TankGame.Tanks
         {
             // TODO[12/19 1.4] 地面に沿わせ、入力の長さを1以下にする。
             // 開始時は呼び出し元が用意した平面上の方向を使う。
+            direction.y = 0f;
+            direction = Vector3.ClampMagnitude(direction, 1);
+
             _view.Rigidbody.linearVelocity = direction * _settings.MoveSpeed;
         }
 
@@ -88,10 +91,13 @@ namespace TankGame.Tanks
         {
             // TODO[12/19 2.4] 砲塔の設定から今回の回転角度を求める。
             // 開始用の回転計算は角度の上限を使わない。
-            _view.TurretPivot.rotation = TankMath.RotateTowardsDirection(
-                _view.TurretPivot.rotation,
-                aimPoint - _view.TurretPivot.position,
-                0f);
+            Vector3 direction = aimPoint - _view.TurretPivot.position;
+
+            _view.TurretPivot.rotation =
+                TankMath.RotateTowardsDirection(
+                    _view.TurretPivot.rotation,
+                    direction,
+                    _settings.TurretTurnSpeed * deltaTime);
         }
 
         /// <summary>

@@ -23,7 +23,17 @@ namespace TankGame.Tanks
             // TODO[実装01-A] カメラの右方向を地面へ投影し、前方向も求める。
             // 入力と2方向を組み合わせ、斜め移動でも長さが1を超えないようにする。
             // 開始用：ワールドのX・Z方向へ移動する。現在のカメラ配置では操作できる。
-            return new Vector3(input.x, 0f, input.y);
+            Vector3 right = Vector3.ProjectOnPlane(cameraRight, Vector3.up);
+            if (right.sqrMagnitude < DirectionEpsilon) {
+                right = Vector3.right;
+            }
+
+            right.Normalize();
+
+            Vector3 forward = Vector3.Cross(right, Vector3.up);
+            Vector3 direction = right * input.x + forward * input.y;
+
+            return Vector3.ClampMagnitude(direction, 1);
         }
 
 
@@ -40,7 +50,20 @@ namespace TankGame.Tanks
             // TODO[12/19 2.2] Rayと水平面の交点を求める。
             // 開始時の地面Colliderによる照準はPlayerTankControllerが担当する。
             aimPoint = Vector3.zero;
-            return false;
+            if (camera == null || !camera.pixelRect.Contains(screenPosition)) {
+                return false;
+            }
+
+            Ray ray = camera.ScreenPointToRay(screenPosition);
+
+            var groundPlane = new Plane(Vector3.up, new Vector3(0f, groundHeight, 0f));
+            if (!groundPlane.Raycast(ray, out float distance)) {
+                return false;
+            }
+
+            aimPoint = ray.GetPoint(distance);
+
+            return true;
         }
 
         /// <summary>
@@ -63,7 +86,7 @@ namespace TankGame.Tanks
 
             // TODO[実装01-B] 今の回転から目標へ、maxDegreesDelta以内で回転する。
             // 開始用：すぐ目標へ向ける。照準と通常弾はこの状態でも使える。
-            return target;
+            return Quaternion.RotateTowards(current, target, Mathf.Max(0f, maxDegreesDelta));
         }
     }
 }

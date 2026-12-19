@@ -102,7 +102,10 @@ namespace TankGame.Projectiles
 
                 // TODO[12/19 3.6] 命中距離だけ進め、残りの移動距離を計算する。
                 // 開始用：命中した更新では弾をそれ以上進めない。
-                remainingDistance = 0f;
+                float traveled = Mathf.Clamp(hit.Distance, 0f, remainingDistance);
+
+                _view.transform.position += _direction * traveled;
+                remainingDistance -= traveled;
 
                 Damageable target = hit.Collider.GetComponentInParent<Damageable>();
                 if (target != null)

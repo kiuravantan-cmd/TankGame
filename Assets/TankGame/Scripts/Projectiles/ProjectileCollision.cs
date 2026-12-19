@@ -29,23 +29,63 @@ namespace TankGame.Projectiles
 
             // TODO[12/19 3.3–3.5] 開始時の重なりと、半径を持つ弾の最初の命中を調べる。
             // 開始用の試し撃ちは、弾の中心が通る線で調べる。
-            if (!Physics.Linecast(
-                    origin,
-                    origin + displacement,
-                    out RaycastHit hit,
-                    settings.HitMask,
-                    QueryTriggerInteraction.Ignore))
-            {
+            Collider[] overlaps = Physics.OverlapSphere(
+                origin,
+                settings.CollisionRadius,
+                settings.HitMask,
+                QueryTriggerInteraction.Ignore);
+
+            for (int i = 0; i < overlaps.Length; i++) {
+                Collider candidate = overlaps[i];
+                if (candidate == null || IsOwnerCollider(candidate, owner)) {
+                    continue;
+                }
+
+                result = new ProjectileHit(candidate, 0f, Vector3.zero, true);
+                return true;
+            }
+
+            float distance = displacement.magnitude;
+            if (distance <= 0f) {
                 return false;
             }
 
-            if (owner != null && hit.collider.transform.IsChildOf(owner.transform))
-            {
+            RaycastHit[] hits = Physics.SphereCastAll(
+                origin,
+                settings.CollisionRadius,
+                displacement / distance,
+                distance,
+                settings.HitMask,
+                QueryTriggerInteraction.Ignore);
+
+            float nearestDistance = float.PositiveInfinity;
+            RaycastHit nearestHit = default;
+            bool found = false;
+            for (int i = 0; i < hits.Length; i++) {
+                RaycastHit hit = hits[i];
+                if (hit.collider == null || IsOwnerCollider(hit.collider, owner)) {
+                    continue;
+                }
+
+                if (hit.distance < nearestDistance) {
+                    nearestDistance = hit.distance;
+                    nearestHit = hit;
+                    found = true;
+                }
+            }
+
+            if (!found) {
                 return false;
             }
 
-            result = new ProjectileHit(hit.collider, hit.distance, Vector3.zero, false);
+            result = new ProjectileHit(nearestHit.collider, nearestDistance,
+                                       nearestHit.normal, false);
             return true;
+        }
+
+        private static bool IsOwnerCollider(Collider collider, Damageable owner) {
+            return owner != null 
+                && collider.GetComponentInParent<Damageable>() == owner; 
         }
     }
 }
